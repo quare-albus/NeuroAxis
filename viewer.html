@@ -308,7 +308,7 @@ function highlightAtlasArea(area,hemisphere){
 async function loadBrodmannSurface(){
  const atlasStatus=document.querySelector('#atlasStatus');
  try{
-  const response=await fetch('./assets/atlas/brodmann-s900.json');
+  const response=await fetch('./assets/atlas/broadmann-s900.json');
   if(!response.ok)throw new Error('Atlas asset not found');
   const data=await response.json();
   if(data.schemaVersion!==1||!Array.isArray(data.hemispheres))throw new Error('Unsupported atlas asset format');
