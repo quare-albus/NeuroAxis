@@ -29,6 +29,8 @@ V1 should prioritise a reliable neuroanatomy experience. A comprehensive gait si
 - [ ] Establish a reusable model-loading pipeline for GLB/glTF assets.
 
 ### M1.2 — Anatomical model
+
+Preliminary candidate comparison: [Anatomical asset review](ANATOMY-ASSET-REVIEW.md). No model has been selected or approved yet.
 - [x] Add temporary schematic geometry to test the viewer.
 - [ ] Find and evaluate suitable openly licensed human/neuroaxis models.
 - [ ] Confirm that the chosen model has suitable anatomical detail and independently selectable structures.
