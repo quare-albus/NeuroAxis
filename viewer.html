@@ -243,7 +243,7 @@ renderer.domElement.addEventListener('pointerup',event=>{
   if(atlasHit){
    const data=atlasHit.object.userData;
    document.querySelector('#areaHemisphere').value=data.hemisphere;
-   const area=brodmannAreas.find(item=>item.id===data.brodmannNumber)||{id:data.brodmannNumber,name:'Brodmann area '+data.brodmannNumber,region:'Conte69 cortical surface parcel',function:'Functional description requires review.',terms:''};
+   const area=brodmannAreas.find(item=>item.id===data.brodmannNumber)||{id:data.brodmannNumber,name:'Brodmann area '+data.brodmannNumber,region:'S900 cortical surface parcel',function:'Functional description requires review.',terms:''};
    selectArea(area);
   }
  }else if(hit)select(hit.object);
@@ -308,7 +308,7 @@ function highlightAtlasArea(area,hemisphere){
 async function loadBrodmannSurface(){
  const atlasStatus=document.querySelector('#atlasStatus');
  try{
-  const response=await fetch('./assets/atlas/brodmann-conte69.json');
+  const response=await fetch('./assets/atlas/brodmann-s900.json');
   if(!response.ok)throw new Error('Atlas asset not found');
   const data=await response.json();
   if(data.schemaVersion!==1||!Array.isArray(data.hemispheres))throw new Error('Unsupported atlas asset format');
@@ -327,7 +327,7 @@ async function loadBrodmannSurface(){
     mesh.userData={brodmannNumber:area.brodmannNumber,hemisphere:hemi.hemisphere,areaId:area.id,sourceLabel:area.sourceLabel};
     atlasRoot.add(mesh);atlasMeshes.push(mesh);
     if(!brodmannAreas.some(item=>item.id===area.brodmannNumber)){
-     brodmannAreas.push({id:area.brodmannNumber,name:'Brodmann area '+area.brodmannNumber,region:'Conte69 cortical surface parcel',function:'Functional association requires review against neuroanatomy references.',terms:'cortical surface atlas'});
+     brodmannAreas.push({id:area.brodmannNumber,name:'Brodmann area '+area.brodmannNumber,region:'S900 cortical surface parcel',function:'Functional association requires review against neuroanatomy references.',terms:'cortical surface atlas'});
     }
    }
   }
@@ -336,7 +336,7 @@ async function loadBrodmannSurface(){
   if(!atlasLoaded)throw new Error('No valid cortical parcels found');
   document.querySelector('#atlasMode').disabled=false;
   document.querySelector('#atlasMode').textContent='Open 3D cortical atlas';
-  atlasStatus.textContent='Conte69 surface atlas loaded · '+atlasMeshes.length+' hemisphere-specific parcels';
+  atlasStatus.textContent='S900 surface atlas loaded · '+atlasMeshes.length+' hemisphere-specific parcels';
   atlasRoot.visible=false;
   renderAreas();
  }catch(error){
@@ -368,7 +368,7 @@ function selectArea(area){
  areaInfo.replaceChildren();
  const title=document.createElement('strong');title.textContent='BA '+area.id+' · '+area.name;
  const body=document.createElement('span');body.textContent=area.region+' · '+side+' hemisphere. '+area.function;
- const statusLine=document.createElement('span');statusLine.style.display='block';statusLine.style.marginTop='7px';statusLine.textContent=atlasLoaded?'Conte69 cortical atlas · independent surface parcel · '+(side==='both'?'both hemispheres':side+' hemisphere'):'Catalogue selection only. Generate and add the Conte69 parcel asset to enable 3D highlighting.';
+ const statusLine=document.createElement('span');statusLine.style.display='block';statusLine.style.marginTop='7px';statusLine.textContent=atlasLoaded?'S900 cortical atlas · independent surface parcel · '+(side==='both'?'both hemispheres':side+' hemisphere'):'Catalogue selection only. Generate and add the S900 parcel asset to enable 3D highlighting.';
  areaInfo.append(title,body,statusLine);
  renderAreas();
  if(atlasLoaded){setAtlasMode(true);highlightAtlasArea(area,side);}
