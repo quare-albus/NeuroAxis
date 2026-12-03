@@ -308,9 +308,13 @@ function highlightAtlasArea(area,hemisphere){
 async function loadBrodmannSurface(){
  const atlasStatus=document.querySelector('#atlasStatus');
  try{
-  const response=await fetch('./assets/atlas/broadmann-s900.json');
-  if(!response.ok)throw new Error('Atlas asset not found');
-  const data=await response.json();
+  const chunkPaths=Array.from({length:8},(_,i)=>'./assets/atlas/brodmann-s900.part-'+String(i+1).padStart(2,'0')+'.txt');
+  const chunks=await Promise.all(chunkPaths.map(async path=>{
+   const response=await fetch(path);
+   if(!response.ok)throw new Error('Atlas data chunk not found: '+path);
+   return response.text();
+  }));
+  const data=JSON.parse(chunks.join(''));
   if(data.schemaVersion!==1||!Array.isArray(data.hemispheres))throw new Error('Unsupported atlas asset format');
   for(const hemi of data.hemispheres){
    const raw=hemi.positions;
