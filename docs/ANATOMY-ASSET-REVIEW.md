@@ -1,6 +1,6 @@
 # NeuroAxis — Anatomical asset review
 
-**Status:** Preliminary desk review; no model has been integrated or anatomically validated.  
+**Status:** Preliminary candidate integration in the viewer; no model has been approved as final or anatomically validated.  
 **Scope:** V1 M1.2 — selection of a licensed, independently selectable anatomical model for the neuroaxis.
 
 ## What NeuroAxis needs
@@ -51,7 +51,7 @@ This is a catalogue-level check only. It does not prove that every listed struct
 
 ## Preliminary recommendation
 
-Start with the **official BodyParts3D archive** as the first technical test. Its current CC BY 4.0 grant is simpler for a public educational web app than a share-alike source with mixed third-party components. Keep Z-Anatomy as the comparison candidate because it may provide more useful neuroanatomical detail or organisation.
+Use the **Z-Anatomy-derived nervous-system GLB** as the first browser integration test because it is already segmented and web-ready. Continue to compare it with the official BodyParts3D archive for anatomy coverage and licensing before final selection. Its current CC BY 4.0 grant is simpler for a public educational web app than a share-alike source with mixed third-party components. Keep Z-Anatomy as the comparison candidate because it may provide more useful neuroanatomical detail or organisation.
 
 This is a candidate recommendation, not final model approval. Do not add either model to the deployed app until the actual files have been inspected and the relevant licence and attribution records have been saved alongside the assets.
 
@@ -61,10 +61,10 @@ This is a candidate recommendation, not final model approval. Do not add either 
 - [ ] Identify the brain, cerebellum, brainstem, spinal cord, meninges and available cranial/peripheral nerve meshes.
 - [ ] Check whether major subdivisions are independently selectable and whether names/IDs are stable.
 - [ ] Inspect geometry quality, coordinate orientation, units, mesh count and file sizes.
-- [ ] Convert a small neuroaxis subset to GLB and test it in the existing Three.js viewer.
+- [x] Add a first GLB integration candidate to the Three.js viewer (live browser validation pending).
 - [ ] Test loading time, memory use, selection and visibility on a mid-range phone.
 - [ ] Compare the same neuroaxis subset against Z-Anatomy.
-- [ ] Record exact dataset version, download date, attribution text and licence with the chosen assets.
+- [x] Record the candidate source, pinned upstream commit, attribution and stated licence; final provenance review remains pending.
 - [ ] Obtain an anatomy review before treating the model as teaching-accurate.
 
 ## Decision gate
@@ -76,4 +76,4 @@ Choose a model only when it passes all four gates:
 3. **Rights:** documented permission for modification, conversion, public hosting and redistribution.
 4. **Performance:** acceptable loading and interaction on a mid-range mobile device.
 
-Until then, the schematic viewer remains a prototype only.
+Until the candidate passes the validation gates, treat the viewer as a prototype and the external GLB as an evaluation asset only.
