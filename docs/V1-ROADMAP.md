@@ -55,7 +55,7 @@ Candidate comparison and current GLB integration test: [Anatomical asset review]
 
 ### M1.4 — Brodmann area explorer
 
-Implementation review: [Brodmann area implementation](M1.4-BRODMANN-AREAS.md). The viewer adapter now targets the S900 MSMAll fsLR 32k cortical surface. The local build has generated 41 source parcels per hemisphere; the JSON is not yet committed pending confirmation of redistribution terms.
+Implementation review: [Brodmann area implementation](M1.4-BRODMANN-AREAS.md). The viewer adapter now targets the S900 MSMAll fsLR 32k cortical surface. The local build has generated 41 source parcels per hemisphere. The user has confirmed acceptance of the applicable HCP Open Access Data Use Terms; the generated JSON is still awaiting repository upload.
 - [x] Review existing interactive atlas approaches and identify a human Brodmann reference atlas.
 - [x] Add initial area search and independent catalogue selection.
 - [x] Add left, right and bilateral hemisphere selection.
