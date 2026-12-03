@@ -26,15 +26,15 @@ V1 should prioritise a reliable neuroanatomy experience. A comprehensive gait si
 ### M1.1 — Rendering foundation
 - [x] Select Three.js as the 3D rendering library.
 - [x] Create the initial viewer and scene.
-- [ ] Establish a reusable model-loading pipeline for GLB/glTF assets.
+- [ ] Validate the GLB/glTF loading pipeline in live browsers and make it reusable for additional assets.
 
 ### M1.2 — Anatomical model
 
-Preliminary candidate comparison: [Anatomical asset review](ANATOMY-ASSET-REVIEW.md). No model has been selected or approved yet.
+Candidate comparison and current GLB integration test: [Anatomical asset review](ANATOMY-ASSET-REVIEW.md). The current Z-Anatomy-derived nervous-system asset is a temporary evaluation candidate, not an approved final model.
 - [x] Add temporary schematic geometry to test the viewer.
-- [ ] Find and evaluate suitable openly licensed human/neuroaxis models.
-- [ ] Confirm that the chosen model has suitable anatomical detail and independently selectable structures.
-- [ ] Replace schematic geometry with the selected, licensed GLB/glTF model.
+- [x] Identify and document candidate openly licensed human/neuroaxis models.
+- [ ] Confirm that the evaluation model has suitable anatomical detail and independently selectable structures through live testing and expert review.
+- [x] Replace schematic geometry with a first licensed GLB/glTF evaluation candidate (external, commit-pinned asset; final model selection pending).
 - [ ] Record the model source, licence and attribution.
 
 ### M1.3 — Camera and navigation
