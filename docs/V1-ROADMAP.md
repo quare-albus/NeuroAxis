@@ -1,0 +1,133 @@
+# NeuroAxis V1 — Stepwise development targets
+
+## V1 objective
+
+Deliver a usable undergraduate learning tool that lets a learner explore a 3D neuroaxis, select and highlight major structures and neural tracts, inspect relevant cross-sections, and understand basic structure–function relationships.
+
+V1 should prioritise a reliable neuroanatomy experience. A comprehensive gait simulator and automated clinical localisation engine are later-stage goals, not prerequisites for the first release.
+
+## Milestone 0 — Project foundation
+
+**Target:** A stable, deployable project scaffold.
+
+- [x] Create repository and development branch.
+- [x] Add a mobile-friendly landing page.
+- [x] Document the V1 scope.
+- [ ] Select the frontend and 3D rendering stack.
+- [ ] Add a repeatable local development and deployment workflow.
+- [ ] Establish model, code and content licensing records.
+
+**Acceptance:** The landing page loads on mobile and desktop; changes can be tested on a separate development branch.
+
+## Milestone 1 — 3D viewer proof of concept
+
+**Target:** One model that can be explored smoothly.
+
+- [ ] Load a suitable human or neuroaxis GLB/glTF asset.
+- [ ] Implement orbit, zoom, pan and reset-camera controls.
+- [ ] Support touch gestures and desktop pointer controls.
+- [ ] Add loading, error and low-performance states.
+- [ ] Test on at least one mobile browser and one desktop browser.
+
+**Acceptance:** The model loads reliably, can be manipulated without page reloads, and remains usable on a mid-range phone.
+
+## Milestone 2 — Selectable anatomy and visual layers
+
+**Target:** Clicking a structure changes what the learner sees.
+
+- [ ] Use independently selectable meshes or mesh groups.
+- [ ] Assign stable anatomical IDs to structures.
+- [ ] Add highlight, isolate, hide/show and reset actions.
+- [ ] Add opacity controls for surrounding anatomy.
+- [ ] Display structure name, region and a concise description.
+- [ ] Start with brain, brainstem, spinal cord and major peripheral structures.
+
+**Acceptance:** Selecting one structure highlights the correct mesh without unintentionally selecting neighbouring structures. All controls work with touch.
+
+## Milestone 3 — Major neural tract explorer
+
+**Target:** Highlight anatomically meaningful pathways, not approximate decorative lines.
+
+Initial tract set:
+- [ ] Corticospinal tract.
+- [ ] Dorsal column–medial lemniscus pathway.
+- [ ] Spinothalamic pathway.
+- [ ] Spinocerebellar pathways.
+- [ ] Selected cranial nerve pathways where suitable assets and references are available.
+
+For each pathway, record:
+- [ ] Stable tract ID and name.
+- [ ] Origin, course and termination.
+- [ ] Laterality and decussation.
+- [ ] Relevant anatomical landmarks and levels.
+- [ ] Source references and review status.
+
+**Acceptance:** A learner can select a tract, see its course, distinguish left and right, and inspect its crossings. Each pathway is checked against standard references before being marked verified.
+
+## Milestone 4 — Cross-sectional anatomy
+
+**Target:** Link the 3D location to an appropriate section.
+
+- [ ] Add selected spinal cord cross-sections.
+- [ ] Add selected brainstem sections.
+- [ ] Label major structures and tracts.
+- [ ] Link section level and orientation to the 3D viewer.
+- [ ] Allow tract highlighting in both 3D and section views.
+
+**Acceptance:** Selecting a supported level opens the matching section, with orientation and laterality clearly indicated.
+
+## Milestone 5 — Basic functional learning
+
+**Target:** Explain what a selected structure does and what a lesion may affect.
+
+- [ ] Add concise function summaries for included structures.
+- [ ] Add basic lesion-site selection for supported pathways.
+- [ ] Show expected motor, sensory or cranial nerve effects.
+- [ ] Explain laterality and findings above, at and below a lesion where relevant.
+- [ ] Keep predictions rule-based, transparent and reference-backed.
+
+**Acceptance:** A learner can explore a small, reviewed set of lesion examples and see why each predicted finding follows from the anatomy.
+
+## Milestone 6 — Normal movement and gait preview
+
+**Target:** Add movement without compromising the core anatomy viewer.
+
+- [ ] Choose a rigged skeleton compatible with the selected body model.
+- [ ] Add a normal walking animation.
+- [ ] Add play, pause, speed and phase controls.
+- [ ] Display the main gait-cycle phases.
+- [ ] Validate joint motion and foot contact visually.
+
+**Acceptance:** A normal gait cycle plays smoothly and can be paused and inspected. Abnormal gait patterns are not required for the first V1 release.
+
+## Milestone 7 — V1 validation and release
+
+- [ ] Review anatomical content with a suitable subject expert.
+- [ ] Verify all included tract courses, crossings and section labels.
+- [ ] Test mobile and desktop layouts.
+- [ ] Test model loading, selection, highlighting and reset flows.
+- [ ] Optimise model size and rendering performance.
+- [ ] Add credits and licences for all third-party assets.
+- [ ] Tag a versioned V1 release.
+
+**V1 acceptance:** A learner can open the app, explore the neuroaxis, select structures, highlight the initial tract set, inspect supported cross-sections and learn basic structure–function relationships on a phone or desktop.
+
+## Explicitly outside the first V1 scope
+
+These are worthwhile extensions, but should not delay the first usable release:
+
+- Full-body photorealistic muscle simulation.
+- Large library of abnormal gait animations.
+- Real-time biomechanical simulation.
+- Exhaustive brain and spinal cord tract coverage.
+- Automated localisation for every neurological presentation.
+- User accounts, cloud synchronisation and progress analytics.
+
+## Development rules
+
+1. Build one working feature at a time.
+2. Keep `main` stable; develop on `development` and merge tested milestones.
+3. Do not add a 3D asset without recording its source and licence.
+4. Do not mark anatomy as verified merely because it renders correctly.
+5. Keep anatomical content separate from rendering and interface code.
+6. Test touch interaction and performance throughout development.
