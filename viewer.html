@@ -49,6 +49,13 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 <button class="control active" data-group="roots">Spinal roots</button>
 <button class="control active" data-group="peripheral">Peripheral nerves</button>
 </div>
+<h2>Brodmann area explorer</h2>
+<p>Choose a cortical area and hemisphere. Atlas geometry is being prepared separately; this selector does not yet highlight a cortical patch on the 3D model.</p>
+<input id="areaSearch" type="search" placeholder="Search area (e.g. BA 4, motor)" aria-label="Search Brodmann areas" style="width:100%;padding:10px;border-radius:8px;border:1px solid #344a63;background:#0c1727;color:#edf4fb">
+<div class="row"><label for="areaHemisphere">Hemisphere</label><select id="areaHemisphere" style="background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:7px"><option value="left">Left</option><option value="right">Right</option><option value="both">Both</option></select></div>
+<div id="areaList" class="controls" style="grid-template-columns:1fr 1fr;max-height:190px;overflow:auto;margin-top:8px"></div>
+<div class="selected" id="areaInfo" style="margin-top:9px"><strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span></div>
+<div class="note">Important: classic Brodmann labels are not exact individual boundaries. Final 3D mapping requires a registered cortical atlas and validation against the current model.</div>
 <h2>Selected structure</h2>
 <div class="selected" id="selected"><strong>Neuroaxis</strong><span>Select a visible structure in the 3D view.</span></div>
 <h2>Display</h2>
@@ -227,6 +234,73 @@ renderer.domElement.addEventListener('pointerup',event=>{
  const hit=raycaster.intersectObjects(clickable,false)[0];
  if(hit)select(hit.object);
 });
+const brodmannAreas=[
+ {id:1,name:'Primary somatosensory cortex',region:'Postcentral gyrus',function:'Cutaneous sensory processing; part of the primary somatosensory cortex.',terms:'touch sensation sensory postcentral'},
+ {id:2,name:'Primary somatosensory cortex',region:'Postcentral gyrus',function:'Integrates cutaneous and proprioceptive information.',terms:'touch proprioception sensory'},
+ {id:3,name:'Primary somatosensory cortex',region:'Postcentral gyrus',function:'Major thalamocortical input territory for primary somatosensation.',terms:'touch sensory proprioception'},
+ {id:4,name:'Primary motor cortex',region:'Precentral gyrus',function:'Execution of voluntary movement; contains a somatotopic motor representation.',terms:'motor movement corticospinal precentral'},
+ {id:5,name:'Somatosensory association cortex',region:'Superior parietal lobule',function:'Integration of somatic sensory information and proprioceptive guidance.',terms:'sensory association proprioception'},
+ {id:6,name:'Premotor and supplementary motor regions',region:'Frontal lobe, anterior to primary motor cortex',function:'Planning, preparation and sequencing of movements.',terms:'premotor supplementary motor planning'},
+ {id:7,name:'Parietal association cortex',region:'Superior parietal lobule',function:'Multisensory integration and spatial guidance of movement.',terms:'parietal spatial association'},
+ {id:8,name:'Frontal eye field region',region:'Middle frontal region',function:'Voluntary control of saccadic eye movements; function is distributed.',terms:'frontal eye field saccade gaze'},
+ {id:9,name:'Dorsolateral prefrontal cortex',region:'Middle and superior frontal gyri',function:'Executive functions including working memory and cognitive control.',terms:'prefrontal executive working memory'},
+ {id:10,name:'Frontopolar cortex',region:'Frontal pole',function:'High-level planning and prospective cognitive control.',terms:'frontopolar planning'},
+ {id:11,name:'Orbitofrontal cortex',region:'Orbitofrontal surface',function:'Value-based decision making and aspects of reward processing.',terms:'orbitofrontal reward decision'},
+ {id:17,name:'Primary visual cortex',region:'Calcarine cortex, occipital lobe',function:'Initial cortical processing of visual input.',terms:'visual vision striate calcarine'},
+ {id:18,name:'Secondary visual cortex',region:'Occipital cortex',function:'Visual association processing.',terms:'visual association'},
+ {id:19,name:'Visual association cortex',region:'Occipital and occipitotemporal regions',function:'Higher-order visual processing.',terms:'visual association'},
+ {id:20,name:'Inferior temporal association cortex',region:'Inferior temporal gyrus',function:'Object and visual pattern recognition.',terms:'temporal object recognition'},
+ {id:21,name:'Middle temporal association cortex',region:'Middle temporal gyrus',function:'Higher-order visual and semantic processing.',terms:'temporal language semantic'},
+ {id:22,name:'Superior temporal association cortex',region:'Superior temporal gyrus',function:'Auditory association; posterior portions participate in language comprehension.',terms:'auditory language comprehension wernicke'},
+ {id:23,name:'Posterior cingulate cortex',region:'Cingulate gyrus',function:'Part of medial cortical networks involved in memory and internally directed cognition.',terms:'cingulate memory'},
+ {id:24,name:'Anterior cingulate cortex',region:'Cingulate gyrus',function:'Motivation, action monitoring and autonomic-affective integration.',terms:'cingulate motivation'},
+ {id:25,name:'Subgenual cortex',region:'Subcallosal region',function:'Medial prefrontal and limbic network region.',terms:'subgenual limbic'},
+ {id:28,name:'Entorhinal cortex',region:'Medial temporal lobe',function:'Major interface between hippocampal formation and neocortex; memory processing.',terms:'entorhinal memory hippocampus'},
+ {id:37,name:'Occipitotemporal cortex',region:'Fusiform and adjacent temporal regions',function:'Visual recognition including faces and complex forms.',terms:'fusiform face visual'},
+ {id:39,name:'Angular gyrus',region:'Inferior parietal lobule',function:'Multimodal association; contributes to language, reading and number processing.',terms:'angular gyrus language reading'},
+ {id:40,name:'Supramarginal gyrus',region:'Inferior parietal lobule',function:'Phonological and sensorimotor integration; functions vary by subregion.',terms:'supramarginal language praxis'},
+ {id:41,name:'Primary auditory cortex',region:'Transverse temporal gyri',function:'Initial cortical processing of auditory information.',terms:'auditory hearing heschl'},
+ {id:42,name:'Auditory association cortex',region:'Superior temporal plane',function:'Further analysis of auditory information.',terms:'auditory hearing association'},
+ {id:43,name:'Gustatory region',region:'Opercular / subcentral region',function:'Taste-related cortical processing; boundaries vary across atlases.',terms:'taste gustatory'},
+ {id:44,name:'Pars opercularis',region:'Inferior frontal gyrus',function:'Part of the dominant inferior frontal language network; involved in speech production and language processing.',terms:'broca speech language'},
+ {id:45,name:'Pars triangularis',region:'Inferior frontal gyrus',function:'Part of the dominant inferior frontal language network; contributes to language processing.',terms:'broca speech language'},
+ {id:46,name:'Dorsolateral prefrontal cortex',region:'Middle frontal gyrus',function:'Working memory, attention and executive control.',terms:'prefrontal working memory executive'},
+ {id:47,name:'Inferior frontal / orbitofrontal cortex',region:'Inferior frontal gyrus',function:'Language-related and affective decision processes, depending on subregion.',terms:'inferior frontal orbitofrontal language'}
+];
+const areaSearch=document.querySelector('#areaSearch');
+const areaList=document.querySelector('#areaList');
+const areaInfo=document.querySelector('#areaInfo');
+let selectedArea=null;
+function renderAreas(){
+ const q=areaSearch.value.trim().toLowerCase();
+ const matches=brodmannAreas.filter(a=>(('ba '+a.id+' '+a.name+' '+a.region+' '+a.terms).toLowerCase()).includes(q));
+ areaList.replaceChildren();
+ matches.forEach(a=>{
+  const button=document.createElement('button');
+  button.className='control'+(selectedArea?.id===a.id?' active':'');
+  button.type='button';
+  button.textContent='BA '+a.id;
+  button.title=a.name;
+  button.addEventListener('click',()=>selectArea(a));
+  areaList.appendChild(button);
+ });
+ if(!matches.length){const empty=document.createElement('p');empty.textContent='No matching areas in this initial teaching set.';areaList.appendChild(empty);}
+}
+function selectArea(area){
+ selectedArea=area;
+ const side=document.querySelector('#areaHemisphere').value;
+ areaInfo.replaceChildren();
+ const title=document.createElement('strong');title.textContent='BA '+area.id+' · '+area.name;
+ const body=document.createElement('span');body.textContent=area.region+' · '+side+' hemisphere. '+area.function;
+ const statusLine=document.createElement('span');statusLine.style.display='block';statusLine.style.marginTop='7px';statusLine.textContent='Selection recorded. Cortical surface highlighting will be enabled after atlas-to-model registration.';
+ areaInfo.append(title,body,statusLine);
+ renderAreas();
+ status.textContent='Selected BA '+area.id+' · '+side+' hemisphere · atlas geometry not yet registered';
+}
+areaSearch.addEventListener('input',renderAreas);
+document.querySelector('#areaHemisphere').addEventListener('change',()=>{if(selectedArea)selectArea(selectedArea);});
+renderAreas();
+
 document.querySelectorAll('[data-group]').forEach(button=>{
  button.addEventListener('click',()=>{
   const group=button.dataset.group;
