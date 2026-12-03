@@ -53,6 +53,18 @@ Candidate comparison and current GLB integration test: [Anatomical asset review]
 - [ ] Add opacity controls for surrounding anatomy.
 - [ ] Display the selected structure's name and concise description.
 
+### M1.4 — Brodmann area explorer
+
+Implementation review: [Brodmann area implementation](M1.4-BRODMANN-AREAS.md). The viewer now has an initial searchable area selector with hemisphere choice and teaching summaries. It is a catalogue-level prototype only; it does not yet highlight cortical parcels in 3D.
+- [x] Review existing interactive atlas approaches and identify a human Brodmann reference atlas.
+- [x] Add initial area search and independent catalogue selection.
+- [x] Add left, right and bilateral hemisphere selection.
+- [ ] Acquire and document source surface parcellation, version and redistribution licence.
+- [ ] Register the Brodmann atlas to the NeuroAxis cortical surface or use a matching reference surface.
+- [ ] Render each cortical area as an independently selectable 3D parcel.
+- [ ] Link direct 3D picking and the searchable list to the same stable area IDs.
+- [ ] Validate parcel boundaries, hemisphere and views against the source atlas and expert review.
+
 ### M1.5 — Reliability and performance
 - [x] Add initial loading and WebGL status messaging.
 - [ ] Add robust model-load failure handling.
