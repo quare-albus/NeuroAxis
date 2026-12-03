@@ -13,7 +13,7 @@ V1 should prioritise a reliable neuroanatomy experience. A comprehensive gait si
 - [x] Create repository and development branch.
 - [x] Add a mobile-friendly landing page.
 - [x] Document the V1 scope.
-- [ ] Select the frontend and 3D rendering stack.
+- [x] Select the initial stack: plain HTML/CSS/JavaScript with Three.js for 3D rendering.
 - [ ] Add a repeatable local development and deployment workflow.
 - [ ] Establish model, code and content licensing records.
 
@@ -23,13 +23,13 @@ V1 should prioritise a reliable neuroanatomy experience. A comprehensive gait si
 
 **Target:** One model that can be explored smoothly.
 
-- [ ] Load a suitable human or neuroaxis GLB/glTF asset.
-- [ ] Implement orbit, zoom, pan and reset-camera controls.
-- [ ] Support touch gestures and desktop pointer controls.
-- [ ] Add loading, error and low-performance states.
+- [x] Build a Three.js viewer proof of concept with clearly labelled schematic neuroaxis geometry.\n- [ ] Replace schematic geometry with a suitable, licensed human or neuroaxis GLB/glTF asset.
+- [x] Implement orbit, zoom, pan and reset-camera controls.
+- [x] Support touch gestures and desktop pointer controls.
+- [x] Add initial loading and WebGL error messaging.\n- [ ] Add a robust low-performance fallback and model-load failure handling.
 - [ ] Test on at least one mobile browser and one desktop browser.
 
-**Acceptance:** The model loads reliably, can be manipulated without page reloads, and remains usable on a mid-range phone.
+**Acceptance:** The prototype renders and can be manipulated without page reloads. Final acceptance remains pending until a licensed anatomical model is loaded and performance is tested on a mid-range phone.
 
 ## Milestone 2 — Selectable anatomy and visual layers
 
