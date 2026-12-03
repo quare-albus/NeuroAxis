@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build NeuroAxis's surface-based Brodmann atlas JSON from Conte69 inputs.
+"""Build NeuroAxis's surface-based Brodmann atlas JSON from S900 MSMAll inputs.
 
 Required inputs:
   - Human.Brodmann09.32k_fs_LR.dlabel.nii (BALSA / WU-Minn HCP open-access data)
-  - Conte69.L.midthickness.32k_fs_LR.surf.gii
-  - Conte69.R.midthickness.32k_fs_LR.surf.gii
+  - S900 MSMAll.L.midthickness.32k_fs_LR.surf.gii
+  - S900 MSMAll.R.midthickness.32k_fs_LR.surf.gii
 
 Install: python -m pip install nibabel numpy
 
@@ -94,7 +94,7 @@ def main():
     parser.add_argument("--left-surface", required=True, type=Path)
     parser.add_argument("--right-surface", required=True, type=Path)
     parser.add_argument("--map-index", type=int, default=0)
-    parser.add_argument("--output", type=Path, default=Path("assets/atlas/brodmann-conte69.json"))
+    parser.add_argument("--output", type=Path, default=Path("assets/atlas/brodmann-s900.json"))
     args = parser.parse_args()
 
     label_table, dense = read_cifti_labels(args.labels, args.map_index)
@@ -124,9 +124,9 @@ def main():
         raise ValueError("No Brodmann labels ending in _B05 were found; check the selected CIFTI map")
     payload = {
         "schemaVersion": 1,
-        "atlas": "Brodmann areas projected to Conte69/fsLR 32k",
+        "atlas": "Brodmann areas projected to S900 MSMAll/fsLR 32k",
         "sourceLabelFile": args.labels.name,
-        "coordinateSystem": "Conte69/fsLR surface coordinates in millimetres; Three.js adapter maps x,y,z to x,z,-y",
+        "coordinateSystem": "S900 MSMAll/fsLR surface coordinates in millimetres; Three.js adapter maps x,y,z to x,z,-y",
         "boundaryRule": "Triangles are assigned only when at least two vertices share the same atlas label",
         "hemispheres": hemispheres,
     }
