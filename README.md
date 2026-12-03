@@ -9,7 +9,7 @@ The long-term goal is to connect a 3D human body, neural pathways, cross-section
 - [x] Project repository created
 - [x] Initial static landing page
 - [x] V1 scope documented
-- [ ] Interactive 3D model
+- [x] Interactive 3D neuroaxis viewer prototype (schematic geometry)
 - [ ] Selectable anatomical structures
 - [ ] Neural tract highlighting
 - [ ] Cross-sectional navigation
@@ -18,7 +18,7 @@ The long-term goal is to connect a 3D human body, neural pathways, cross-section
 
 ## Development
 
-The initial landing page is plain HTML and CSS. The interactive application architecture will be selected after the first 3D asset and rendering prototype are validated.
+The landing page and first 3D viewer prototype use plain HTML/CSS and Three.js ES modules loaded from jsDelivr. The current viewer uses explicitly schematic geometry to validate camera controls, touch interaction, selection and layer visibility. It is not an anatomically accurate model. The next step is to select and licence a suitable segmented GLB/glTF anatomy asset.
 
 See [V1 Roadmap](docs/V1-ROADMAP.md) for stepwise milestones and acceptance criteria.
 
