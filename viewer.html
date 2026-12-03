@@ -52,7 +52,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 <h2>Brodmann area explorer</h2>
 <p>Choose a cortical area and hemisphere. Atlas geometry is being prepared separately; this selector does not yet highlight a cortical patch on the 3D model.</p>
 <input id="areaSearch" type="search" placeholder="Search area (e.g. BA 4, motor)" aria-label="Search Brodmann areas" style="width:100%;padding:10px;border-radius:8px;border:1px solid #344a63;background:#0c1727;color:#edf4fb">
-<div class="row"><label for="areaHemisphere">Hemisphere</label><select id="areaHemisphere" style="background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:7px"><option value="left">Left</option><option value="right">Right</option><option value="both">Both</option></select></div>
+<div class="row"><label for="areaHemisphere">Hemisphere</label><select id="areaHemisphere" style="background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:7px"><option value="left">Left</option><option value="right">Right</option><option value="both">Both</option></select></div><div class="actions"><button class="control" id="atlasMode" disabled>3D cortical atlas unavailable</button></div><div id="atlasStatus" style="font-size:11px;color:#9aabc0;margin:6px 0">Surface parcel data has not been generated yet.</div>
 <div id="areaList" class="controls" style="grid-template-columns:1fr 1fr;max-height:190px;overflow:auto;margin-top:8px"></div>
 <div class="selected" id="areaInfo" style="margin-top:9px"><strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span></div>
 <div class="note">Important: classic Brodmann labels are not exact individual boundaries. Final 3D mapping requires a registered cortical atlas and validation against the current model.</div>
@@ -112,6 +112,12 @@ const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
 const clickable=[];
 const structureMeshes=[];
+const atlasRoot=new THREE.Group();
+scene.add(atlasRoot);
+const atlasMeshes=[];
+let atlasBounds=null;
+let atlasMode=false;
+let atlasLoaded=false;
 let selected=null;
 let modelBounds=null;
 
@@ -232,7 +238,15 @@ renderer.domElement.addEventListener('pointerup',event=>{
  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
  raycaster.setFromCamera(pointer,camera);
  const hit=raycaster.intersectObjects(clickable,false)[0];
- if(hit)select(hit.object);
+ if(atlasMode){
+  const atlasHit=raycaster.intersectObjects(atlasMeshes,false)[0];
+  if(atlasHit){
+   const data=atlasHit.object.userData;
+   document.querySelector('#areaHemisphere').value=data.hemisphere;
+   const area=brodmannAreas.find(item=>item.id===data.brodmannNumber)||{id:data.brodmannNumber,name:'Brodmann area '+data.brodmannNumber,region:'Conte69 cortical surface parcel',function:'Functional description requires review.',terms:''};
+   selectArea(area);
+  }
+ }else if(hit)select(hit.object);
 });
 const brodmannAreas=[
  {id:1,name:'Primary somatosensory cortex',region:'Postcentral gyrus',function:'Cutaneous sensory processing; part of the primary somatosensory cortex.',terms:'touch sensation sensory postcentral'},
@@ -271,6 +285,64 @@ const areaSearch=document.querySelector('#areaSearch');
 const areaList=document.querySelector('#areaList');
 const areaInfo=document.querySelector('#areaInfo');
 let selectedArea=null;
+function setAtlasMode(enabled){
+ if(!atlasLoaded)return;
+ atlasMode=enabled;
+ modelRoot.visible=!enabled;
+ atlasRoot.visible=enabled;
+ document.querySelector('#atlasMode').textContent=enabled?'Return to neuroaxis model':'Open 3D cortical atlas';
+ if(enabled&&atlasBounds)frameModel(atlasBounds);
+ else if(modelBounds)frameModel(modelBounds);
+ if(!enabled)select(null);
+}
+function highlightAtlasArea(area,hemisphere){
+ atlasMeshes.forEach(mesh=>{
+  const matches=mesh.userData.brodmannNumber===area.id&&(hemisphere==='both'||mesh.userData.hemisphere===hemisphere);
+  mesh.material.emissive.setHex(matches?0x3b6258:0x000000);
+  mesh.material.emissiveIntensity=matches?1.25:0;
+  mesh.material.opacity=matches?1:.22;
+  mesh.material.transparent=!matches;
+  mesh.material.depthWrite=matches;
+ });
+}
+async function loadBrodmannSurface(){
+ const atlasStatus=document.querySelector('#atlasStatus');
+ try{
+  const response=await fetch('./assets/atlas/brodmann-conte69.json');
+  if(!response.ok)throw new Error('Atlas asset not found');
+  const data=await response.json();
+  if(data.schemaVersion!==1||!Array.isArray(data.hemispheres))throw new Error('Unsupported atlas asset format');
+  for(const hemi of data.hemispheres){
+   const raw=hemi.positions;
+   const positions=new Float32Array(raw.length);
+   for(let i=0;i<raw.length;i+=3){positions[i]=raw[i];positions[i+1]=raw[i+2];positions[i+2]=-raw[i+1];}
+   const sharedPosition=new THREE.BufferAttribute(positions,3);
+   for(const area of hemi.areas||[]){
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',sharedPosition);
+    geometry.setIndex(area.indices);
+    geometry.computeVertexNormals();
+    const material=new THREE.MeshStandardMaterial({color:0x91aebd,roughness:.88,metalness:0,side:THREE.DoubleSide,transparent:true,opacity:.22});
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.userData={brodmannNumber:area.brodmannNumber,hemisphere:hemi.hemisphere,areaId:area.id,sourceLabel:area.sourceLabel};
+    atlasRoot.add(mesh);atlasMeshes.push(mesh);
+   }
+  }
+  atlasBounds=new THREE.Box3().setFromObject(atlasRoot);
+  atlasLoaded=atlasMeshes.length>0;
+  if(!atlasLoaded)throw new Error('No valid cortical parcels found');
+  document.querySelector('#atlasMode').disabled=false;
+  document.querySelector('#atlasMode').textContent='Open 3D cortical atlas';
+  atlasStatus.textContent='Conte69 surface atlas loaded · '+atlasMeshes.length+' hemisphere-specific parcels';
+  atlasRoot.visible=false;
+ }catch(error){
+  atlasStatus.textContent='3D parcel asset not installed. Generate it with scripts/build_brodmann_atlas.py after obtaining the source atlas files.';
+  document.querySelector('#atlasMode').disabled=true;
+ }
+}
+document.querySelector('#atlasMode').addEventListener('click',()=>setAtlasMode(!atlasMode));
+loadBrodmannSurface();
+
 function renderAreas(){
  const q=areaSearch.value.trim().toLowerCase();
  const matches=brodmannAreas.filter(a=>(('ba '+a.id+' '+a.name+' '+a.region+' '+a.terms).toLowerCase()).includes(q));
@@ -292,10 +364,11 @@ function selectArea(area){
  areaInfo.replaceChildren();
  const title=document.createElement('strong');title.textContent='BA '+area.id+' · '+area.name;
  const body=document.createElement('span');body.textContent=area.region+' · '+side+' hemisphere. '+area.function;
- const statusLine=document.createElement('span');statusLine.style.display='block';statusLine.style.marginTop='7px';statusLine.textContent='Selection recorded. Cortical surface highlighting will be enabled after atlas-to-model registration.';
+ const statusLine=document.createElement('span');statusLine.style.display='block';statusLine.style.marginTop='7px';statusLine.textContent=atlasLoaded?'Conte69 cortical atlas · independent surface parcel · '+(side==='both'?'both hemispheres':side+' hemisphere'):'Catalogue selection only. Generate and add the Conte69 parcel asset to enable 3D highlighting.';
  areaInfo.append(title,body,statusLine);
  renderAreas();
- status.textContent='Selected BA '+area.id+' · '+side+' hemisphere · atlas geometry not yet registered';
+ if(atlasLoaded){setAtlasMode(true);highlightAtlasArea(area,side);}
+ status.textContent='Selected BA '+area.id+' · '+side+' hemisphere'+(atlasLoaded?' · 3D cortical parcel highlighted':' · catalogue only');
 }
 areaSearch.addEventListener('input',renderAreas);
 document.querySelector('#areaHemisphere').addEventListener('change',()=>{if(selectedArea)selectArea(selectedArea);});
