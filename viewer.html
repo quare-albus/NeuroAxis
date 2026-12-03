@@ -326,6 +326,9 @@ async function loadBrodmannSurface(){
     const mesh=new THREE.Mesh(geometry,material);
     mesh.userData={brodmannNumber:area.brodmannNumber,hemisphere:hemi.hemisphere,areaId:area.id,sourceLabel:area.sourceLabel};
     atlasRoot.add(mesh);atlasMeshes.push(mesh);
+    if(!brodmannAreas.some(item=>item.id===area.brodmannNumber)){
+     brodmannAreas.push({id:area.brodmannNumber,name:'Brodmann area '+area.brodmannNumber,region:'Conte69 cortical surface parcel',function:'Functional association requires review against neuroanatomy references.',terms:'cortical surface atlas'});
+    }
    }
   }
   atlasBounds=new THREE.Box3().setFromObject(atlasRoot);
@@ -335,6 +338,7 @@ async function loadBrodmannSurface(){
   document.querySelector('#atlasMode').textContent='Open 3D cortical atlas';
   atlasStatus.textContent='Conte69 surface atlas loaded · '+atlasMeshes.length+' hemisphere-specific parcels';
   atlasRoot.visible=false;
+  renderAreas();
  }catch(error){
   atlasStatus.textContent='3D parcel asset not installed. Generate it with scripts/build_brodmann_atlas.py after obtaining the source atlas files.';
   document.querySelector('#atlasMode').disabled=true;
@@ -393,7 +397,8 @@ document.querySelector('#opacity').addEventListener('input',event=>{
  });
 });
 document.querySelector('#reset').addEventListener('click',()=>{
- if(modelBounds)frameModel(modelBounds);
+ if(atlasMode&&atlasBounds)frameModel(atlasBounds);
+ else if(modelBounds)frameModel(modelBounds);
 });
 document.querySelector('#showAll').addEventListener('click',()=>{
  structureMeshes.forEach(mesh=>mesh.visible=true);
