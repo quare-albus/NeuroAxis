@@ -59,10 +59,11 @@ Implementation review: [Brodmann area implementation](M1.4-BRODMANN-AREAS.md). T
 - [x] Review existing interactive atlas approaches and identify a human Brodmann reference atlas.
 - [x] Add initial area search and independent catalogue selection.
 - [x] Add left, right and bilateral hemisphere selection.
-- [ ] Acquire and document source surface parcellation, version and redistribution licence.
-- [ ] Register the Brodmann atlas to the NeuroAxis cortical surface or use a matching reference surface.
-- [ ] Render each cortical area as an independently selectable 3D parcel.
-- [ ] Link direct 3D picking and the searchable list to the same stable area IDs.
+- [x] Choose a same-coordinate-space Conte69/fsLR cortical surface approach instead of guessing an overlay on the current GLB.
+- [x] Add an offline CIFTI/GIFTI-to-JSON asset builder.
+- [x] Add the viewer adapter for independent parcel meshes, hemisphere selection, direct raycasting and highlight/dim behaviour.
+- [ ] Obtain the atlas inputs under their applicable data-use terms and generate the parcel asset.
+- [ ] Test the generated atlas in a live browser and verify coordinate orientation.
 - [ ] Validate parcel boundaries, hemisphere and views against the source atlas and expert review.
 
 ### M1.5 — Reliability and performance
