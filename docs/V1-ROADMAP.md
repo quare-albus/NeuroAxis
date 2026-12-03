@@ -19,17 +19,46 @@ V1 should prioritise a reliable neuroanatomy experience. A comprehensive gait si
 
 **Acceptance:** The landing page loads on mobile and desktop; changes can be tested on a separate development branch.
 
-## Milestone 1 — 3D viewer proof of concept
+## Milestone 1 — 3D viewer
 
-**Target:** One model that can be explored smoothly.
+**Target:** Build the core 3D environment in which the learner can explore the neuroaxis. The viewer is one milestone within V1; its implementation tasks below are sub-points of M1.
 
-- [x] Build a Three.js viewer proof of concept with clearly labelled schematic neuroaxis geometry.\n- [ ] Replace schematic geometry with a suitable, licensed human or neuroaxis GLB/glTF asset.
-- [x] Implement orbit, zoom, pan and reset-camera controls.
+### M1.1 — Rendering foundation
+- [x] Select Three.js as the 3D rendering library.
+- [x] Create the initial viewer and scene.
+- [ ] Establish a reusable model-loading pipeline for GLB/glTF assets.
+
+### M1.2 — Anatomical model
+- [x] Add temporary schematic geometry to test the viewer.
+- [ ] Find and evaluate suitable openly licensed human/neuroaxis models.
+- [ ] Confirm that the chosen model has suitable anatomical detail and independently selectable structures.
+- [ ] Replace schematic geometry with the selected, licensed GLB/glTF model.
+- [ ] Record the model source, licence and attribution.
+
+### M1.3 — Camera and navigation
+- [x] Implement orbit/rotation.
+- [x] Implement zoom.
+- [x] Implement pan.
+- [x] Implement reset-camera control.
 - [x] Support touch gestures and desktop pointer controls.
-- [x] Add initial loading and WebGL error messaging.\n- [ ] Add a robust low-performance fallback and model-load failure handling.
+- [ ] Add useful standard views (anterior, posterior and lateral).
+
+### M1.4 — Structure interaction
+- [x] Add basic click/tap selection to the prototype geometry.
+- [ ] Support selection on the final anatomical model.
+- [ ] Add independent visibility controls for model structures.
+- [ ] Add highlight and isolate actions.
+- [ ] Add opacity controls for surrounding anatomy.
+- [ ] Display the selected structure's name and concise description.
+
+### M1.5 — Reliability and performance
+- [x] Add initial loading and WebGL status messaging.
+- [ ] Add robust model-load failure handling.
+- [ ] Add a low-performance fallback.
+- [ ] Optimise model size, texture size and rendering performance.
 - [ ] Test on at least one mobile browser and one desktop browser.
 
-**Acceptance:** The prototype renders and can be manipulated without page reloads. Final acceptance remains pending until a licensed anatomical model is loaded and performance is tested on a mid-range phone.
+**Acceptance:** A licensed anatomical model loads reliably. The learner can rotate, zoom, pan, reset, select structures and control visibility on a phone and desktop. The viewer remains responsive on a mid-range phone. Schematic geometry is only a development placeholder and does not count as anatomical completion.
 
 ## Milestone 2 — Selectable anatomy and visual layers
 
