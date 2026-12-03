@@ -33,6 +33,22 @@ A model that looks complete but is one fused mesh is not sufficient for the plan
 5. Third-party BodyParts3D 4.3 downloader: https://github.com/olivercase/body_parts_3d_api
 6. Third-party 4.3 dataset record: https://zenodo.org/records/22727173
 
+
+## Additional check of the official structure catalogue
+
+The official IS-A structure list confirms entries for the midbrain, pons, medulla oblongata, cerebellum, cranial nerve, optic tract, internal capsule and white matter of the neuraxis. It also contains many named cerebral structures. However, a search of the published English catalogue did not return an exact entry for **spinal cord** or **corticospinal tract**. This is a significant limitation for NeuroAxis: the catalogue is promising for selected brain and brainstem anatomy, but it cannot yet be assumed to provide the complete neuroaxis or the tract geometry we need.
+
+Useful catalogue records include:
+- Medulla oblongata — FMA62004 / BP5693.
+- Midbrain — FMA61993 / BP5695.
+- Pons — FMA67943 / BP6545.
+- Cerebellum — FMA67944 / BP5696.
+- Cranial nerve — FMA5865 / BP4693.
+- Optic tract — FMA62046 / BP5706.
+- Official IS-A list: https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_parts_list_e.txt
+
+This is a catalogue-level check only. It does not prove that every listed structure has a usable mesh in the archive, nor does the absence of an exact English label prove that no related representation exists in another hierarchy. The actual OBJ archive and PART-OF relationships still need inspection.
+
 ## Preliminary recommendation
 
 Start with the **official BodyParts3D archive** as the first technical test. Its current CC BY 4.0 grant is simpler for a public educational web app than a share-alike source with mixed third-party components. Keep Z-Anatomy as the comparison candidate because it may provide more useful neuroanatomical detail or organisation.
