@@ -63,7 +63,8 @@ Implementation review: [Brodmann area implementation](M1.4-BRODMANN-AREAS.md). T
 - [x] Adapt the CIFTI/GIFTI-to-JSON builder to the supplied S900 surfaces and B05 label names.
 - [x] Generate and structurally validate a local atlas asset: 41 parcels per hemisphere, 82 total.
 - [x] Point the viewer adapter to the S900 atlas asset.
-- [ ] Confirm applicable data-use terms permit redistribution of the derived asset; add the JSON and required acknowledgements if permitted.
+- [x] Confirm user acceptance of the applicable HCP/BALSA data-use terms and document the required attribution.
+- [ ] Add the generated JSON asset to the repository under the same applicable terms.
 - [ ] Test the generated atlas in a live browser and verify coordinate orientation.
 - [ ] Validate parcel boundaries, hemispheres and views against the source atlas and expert review.
 
