@@ -1,84 +1,268 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0b1220"><title>3D Neuroaxis Viewer · NeuroAxis</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>3D Neuroaxis Viewer · NeuroAxis</title>
 <style>
 :root{color-scheme:dark;--bg:#09111e;--panel:#111d2e;--line:#2b3e55;--muted:#9aabc0;--text:#edf4fb;--cyan:#63d7d0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 header{height:62px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;background:#0d1828}
-a{color:var(--cyan);text-decoration:none}.brand{font-weight:750;letter-spacing:.03em}.layout{height:calc(100dvh - 62px);display:grid;grid-template-columns:minmax(0,1fr) 290px}
+a{color:var(--cyan);text-decoration:none}.brand{font-weight:750;letter-spacing:.03em}.layout{height:calc(100dvh - 62px);display:grid;grid-template-columns:minmax(0,1fr) 310px}
 #stage{position:relative;min-width:0;min-height:360px;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#1b3047 0,#0b1626 58%,#08111d 100%)}
 canvas{display:block;width:100%;height:100%;touch-action:none}.hint{position:absolute;left:16px;bottom:14px;color:#9aabc0;font-size:12px;background:#0b1626c9;padding:7px 10px;border:1px solid #ffffff16;border-radius:8px;pointer-events:none}
-#loading{position:absolute;inset:0;display:grid;place-items:center;color:#b9c9d9;background:#0b1626;z-index:2}#loading.hidden{display:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#b9c9d9;background:#0b1626;z-index:2}#loading.hidden{display:none}#loading strong{display:block;font-size:15px;margin-bottom:5px}
 aside{background:#101b2b;border-left:1px solid var(--line);padding:18px;overflow:auto}
-h1{font-size:17px;margin:0 0 4px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#9aabc0;margin:22px 0 10px}
-p{color:var(--muted);font-size:13px}.note{padding:10px;border:1px solid #715e39;background:#342a1738;border-radius:9px;color:#e6c98f;font-size:12px;margin:14px 0}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.control{background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:9px 10px;text-align:left;font:inherit;cursor:pointer}.control.active{border-color:var(--cyan);background:#16343a;color:#a9f3e9}
+h1{font-size:17px;margin:0 0 4px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#9aabc0;margin:20px 0 10px}
+p{color:var(--muted);font-size:13px}.note{padding:10px;border:1px solid #715e39;background:#342a1738;border-radius:9px;color:#e6c98f;font-size:12px;margin:12px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.control{background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:9px 10px;text-align:left;font:inherit;cursor:pointer}.control.active{border-color:var(--cyan);background:#16343a;color:#a9f3e9}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;color:#c6d4e2;font-size:13px}
 input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;border:1px solid var(--line);background:#0c1727;border-radius:10px;min-height:82px}.selected strong{display:block;margin-bottom:4px}.selected span{color:var(--muted);font-size:12px}
-.actions{display:flex;gap:8px;margin-top:16px}.actions button{flex:1;text-align:center}
-#status{font-size:11px;color:#9aabc0;margin-top:12px}
-@media(max-width:720px){.layout{height:calc(100dvh - 62px);grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}aside{border-left:0;border-top:1px solid var(--line);padding:13px 15px;max-height:42dvh}.note{margin:9px 0}h2{margin:13px 0 8px}.details{display:grid;grid-template-columns:1fr 1fr;gap:12px}.details h2{margin-top:4px}}
+.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1;text-align:center}
+#status{font-size:11px;color:#9aabc0;margin-top:12px;overflow-wrap:anywhere}.credit{font-size:11px;color:#8ea2b8;border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+@media(max-width:720px){.layout{height:calc(100dvh - 62px);grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}aside{border-left:0;border-top:1px solid var(--line);padding:13px 15px;max-height:43dvh}.note{margin:8px 0}h2{margin:13px 0 8px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}
 </script>
 </head>
 <body>
-<header><a class="brand" href="./">← NeuroAxis</a><span style="color:#9aabc0;font-size:12px">3D viewer · prototype</span></header>
+<header><a class="brand" href="./">← NeuroAxis</a><span style="color:#9aabc0;font-size:12px">3D viewer · anatomical model test</span></header>
 <div class="layout">
-<main id="stage" aria-label="Interactive 3D neuroaxis model"><div id="loading">Loading 3D viewer…</div><div class="hint">Drag to rotate · Pinch or scroll to zoom · Tap a structure to inspect</div></main>
+<main id="stage" aria-label="Interactive 3D neuroaxis model">
+  <div id="loading"><div><strong>Loading anatomical model…</strong><span>Downloading the nervous-system GLB asset.</span></div></div>
+  <div class="hint">Drag to rotate · Pinch or scroll to zoom · Tap a structure to inspect</div>
+</main>
 <aside>
-<h1>Explore the neuroaxis</h1><p>Interactive proof of concept. Select a structure or adjust its visibility.</p>
-<div class="note">Prototype geometry only. This is a simplified schematic, not a validated anatomical model. Do not use it to learn precise spatial relationships or tract courses.</div>
-<h2>Structures</h2><div class="controls" id="structureControls">
-<button class="control active" data-part="brain">Brain</button><button class="control active" data-part="brainstem">Brainstem</button><button class="control active" data-part="cord">Spinal cord</button><button class="control active" data-part="nerves">Nerve roots</button>
+<h1>Explore the neuroaxis</h1>
+<p>First real-model integration test using a segmented nervous-system asset.</p>
+<div class="note">This is a reference model for software testing, not yet an anatomy-verified teaching model. Small brainstem nuclei, meninges and some fine structures are absent. Tracts are not yet mapped.</div>
+<h2>Visible structures</h2>
+<div class="controls" id="structureControls">
+<button class="control active" data-group="brain">Brain</button>
+<button class="control active" data-group="brainstem">Brainstem</button>
+<button class="control active" data-group="cerebellum">Cerebellum</button>
+<button class="control active" data-group="deep">Deep structures</button>
+<button class="control active" data-group="cranial">Cranial nerves</button>
+<button class="control active" data-group="cord">Spinal cord</button>
+<button class="control active" data-group="roots">Spinal roots</button>
+<button class="control active" data-group="peripheral">Peripheral nerves</button>
 </div>
-<div class="details">
-<div><h2>Selected structure</h2><div class="selected" id="selected"><strong>Neuroaxis</strong><span>Tap one of the visible structures in the 3D view.</span></div></div>
-<div><h2>Display</h2><div class="row"><label for="opacity">Opacity</label><span id="opacityValue">100%</span></div><input id="opacity" type="range" min="25" max="100" value="100"><div class="actions"><button class="control" id="reset">Reset view</button><button class="control" id="showAll">Show all</button></div></div>
-</div>
+<h2>Selected structure</h2>
+<div class="selected" id="selected"><strong>Neuroaxis</strong><span>Select a visible structure in the 3D view.</span></div>
+<h2>Display</h2>
+<div class="row"><label for="opacity">Model opacity</label><span id="opacityValue">100%</span></div>
+<input id="opacity" type="range" min="20" max="100" value="100">
+<div class="actions"><button class="control" id="reset">Reset view</button><button class="control" id="showAll">Show all</button></div>
 <div id="status">Initialising renderer…</div>
+<div class="credit">
+<strong>Model attribution</strong><br>
+Z-Anatomy — The libre 3D atlas of anatomy — CC BY-SA 4.0<br>
+BodyParts3D — The Database Center for Life Science — CC BY-SA 2.1 Japan<br>
+Web-ready GLB adaptation by Astronaut Health Intelligence Platform, distributed under CC BY-SA 4.0.<br>
+<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy source</a> ·
+<a href="https://github.com/lucaspalharesbarbosa/astronaut-health-intelligence-platform" target="_blank" rel="noopener">GLB adaptation source</a>
+</div>
 </aside>
 </div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const stage=document.querySelector('#stage'), loading=document.querySelector('#loading'), status=document.querySelector('#status');
-const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x0b1626,15,32);
-const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,1.4,12);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.target.set(0,.2,0);controls.minDistance=5;controls.maxDistance=22;
-scene.add(new THREE.HemisphereLight(0xc8e4ff,0x172235,2));
-const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(4,7,8);scene.add(key);
-const rim=new THREE.DirectionalLight(0x55cfc8,1.5);rim.position.set(-5,2,-5);scene.add(rim);
-const root=new THREE.Group();scene.add(root);
-const groups={brain:new THREE.Group(),brainstem:new THREE.Group(),cord:new THREE.Group(),nerves:new THREE.Group()};Object.values(groups).forEach(g=>root.add(g));
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const stage=document.querySelector('#stage');
+const loading=document.querySelector('#loading');
+const status=document.querySelector('#status');
+const selectedPanel=document.querySelector('#selected');
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x0b1626,3.5,9);
+const camera=new THREE.PerspectiveCamera(35,1,.01,100);
+camera.position.set(0,1.02,3.1);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+renderer.setSize(stage.clientWidth,stage.clientHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+stage.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.075;
+controls.target.set(0,1.0,0);
+controls.minDistance=.25;
+controls.maxDistance=6;
+scene.add(new THREE.HemisphereLight(0xd9ecff,0x253248,2.1));
+const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(2,3,4);scene.add(key);
+const rim=new THREE.DirectionalLight(0x63d7d0,1.2);rim.position.set(-3,1,-3);scene.add(rim);
+
+const modelRoot=new THREE.Group();
+scene.add(modelRoot);
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
 const clickable=[];
-function material(color,roughness=.55){return new THREE.MeshStandardMaterial({color,roughness,metalness:.04,transparent:true,opacity:1})}
-function mesh(geo,mat,group,name,description){const o=new THREE.Mesh(geo,mat);o.name=name;o.userData={name,description,group:group===groups.brain?'brain':group===groups.brainstem?'brainstem':group===groups.cord?'cord':'nerves'};group.add(o);clickable.push(o);return o}
-const brainMat=material(0x91b8c8),stemMat=material(0x62c9c4),cordMat=material(0x8c9fe2),nerveMat=material(0xc59bf0);
-const left=mesh(new THREE.SphereGeometry(1,40,32),brainMat,groups.brain,'Left cerebral hemisphere','Schematic left cerebral hemisphere. Surface detail and anatomical subdivisions are not represented.');left.scale.set(.82,.76,.88);left.position.set(-.43,2.15,0);
-const right=mesh(new THREE.SphereGeometry(1,40,32),brainMat,groups.brain,'Right cerebral hemisphere','Schematic right cerebral hemisphere. Surface detail and anatomical subdivisions are not represented.');right.scale.set(.82,.76,.88);right.position.set(.43,2.15,0);
-const seam=mesh(new THREE.TorusGeometry(.025,.018,8,48),material(0x284b5d),groups.brain,'Interhemispheric fissure','A visual midline marker only.');seam.scale.set(1,1.1,1);seam.position.set(0,2.15,.77);seam.rotation.y=Math.PI/2;
-const med=mesh(new THREE.CapsuleGeometry(.25,.78,8,16),stemMat,groups.brainstem,'Brainstem','Simplified brainstem volume. Midbrain, pons and medulla are not separately segmented.');med.position.set(0,.92,0);
-const upper=mesh(new THREE.CylinderGeometry(.17,.25,.6,24),stemMat,groups.brainstem,'Medulla (schematic)','Simplified lower brainstem region; not a precise anatomical segmentation.');upper.position.set(0,.26,0);
-const cord=mesh(new THREE.CylinderGeometry(.12,.17,3.15,24,1),cordMat,groups.cord,'Spinal cord','Schematic spinal cord. Cervical, thoracic, lumbar and sacral levels are not yet modelled.');cord.position.set(0,-1.65,0);
-function curve(points,group,name,desc){const path=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const obj=new THREE.Mesh(new THREE.TubeGeometry(path,32,.035,8,false),nerveMat);obj.name=name;obj.userData={name,description:desc,group:'nerves'};group.add(obj);clickable.push(obj);}
-curve([[.12,-.4,0],[.5,-.65,.1],[.85,-.8,.15],[1.2,-1.0,.18]],groups.nerves,'Right nerve root (schematic)','Decorative nerve-root branch; not a mapped spinal nerve or dermatome.');
-curve([[-.12,-.4,0],[-.5,-.65,.1],[-.85,-.8,.15],[-1.2,-1.0,.18]],groups.nerves,'Left nerve root (schematic)','Decorative nerve-root branch; not a mapped spinal nerve or dermatome.');
-const floor=new THREE.GridHelper(10,20,0x29445d,0x1a2d42);floor.position.y=-3.35;floor.material.transparent=true;floor.material.opacity=.25;scene.add(floor);
-const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null;
-function select(obj){if(selected?.material?.emissive)selected.material.emissive.setHex(0x000000);selected=obj;if(obj?.material?.emissive)obj.material.emissive.setHex(0x164b48);document.querySelector('#selected').innerHTML=obj?'<strong>'+obj.userData.name+'</strong><span>'+obj.userData.description+'</span>':'<strong>Neuroaxis</strong><span>Tap a structure in the 3D view.</span>';}
-renderer.domElement.addEventListener('pointerup',e=>{if(e.target!==renderer.domElement)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(clickable,false)[0];if(hit)select(hit.object);});
-document.querySelectorAll('[data-part]').forEach(btn=>btn.addEventListener('click',()=>{const k=btn.dataset.part;groups[k].visible=!groups[k].visible;btn.classList.toggle('active',groups[k].visible);if(selected&&!selected.visible)select(null);}));
-document.querySelector('#opacity').addEventListener('input',e=>{const v=Number(e.target.value)/100;document.querySelector('#opacityValue').textContent=Math.round(v*100)+'%';Object.values(groups).forEach(g=>g.traverse(o=>{if(o.isMesh&&o.material!==floor.material){o.material.transparent=v<1;o.material.opacity=v;}}));});
-document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(0,1.4,12);controls.target.set(0,.2,0);controls.update();root.rotation.set(0,0,0);});
-document.querySelector('#showAll').addEventListener('click',()=>{Object.entries(groups).forEach(([k,g])=>{g.visible=true;document.querySelector('[data-part="'+k+'"]').classList.add('active')});});
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
-new ResizeObserver(resize).observe(stage);
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
-loading.classList.add('hidden');status.textContent='3D renderer ready · WebGL active';window.addEventListener('error',()=>{status.textContent='A rendering error occurred. Try a current browser with WebGL enabled.'});
+const structureMeshes=[];
+let selected=null;
+let modelBounds=null;
+
+const palette={
+ brain:0xc6a9a0,brainstem:0xd7a77c,cerebellum:0xb7a1c9,
+ deep:0xe0c27d,cranial:0x64d7d0,cord:0x8eabe0,
+ roots:0x78c8b4,peripheral:0xb79be0,other:0xabb9c9
+};
+const groupById=id=>{
+ if(id==='brain')return 'brain';
+ if(id==='brainstem')return 'brainstem';
+ if(id==='cerebellum')return 'cerebellum';
+ if(id==='cerebrum-deep-structures')return 'deep';
+ if(id.startsWith('cranial-nerves'))return 'cranial';
+ if(id==='spinal-cord')return 'cord';
+ if(id.startsWith('spinal-nerve-roots'))return 'roots';
+ if(id.startsWith('nerves-')||id.startsWith('intercostal-')||id.startsWith('sympathetic-'))return 'peripheral';
+ return 'other';
+};
+const displayNames={
+ brain:'Brain (cerebral hemispheres)',
+ brainstem:'Brainstem',
+ cerebellum:'Cerebellum',
+ 'cerebrum-deep-structures':'Deep structures of cerebrum',
+ 'cranial-nerves-left':'Left cranial nerves',
+ 'cranial-nerves-right':'Right cranial nerves',
+ 'spinal-cord':'Spinal cord',
+ 'spinal-nerve-roots-left':'Left spinal nerve roots and ganglia',
+ 'spinal-nerve-roots-right':'Right spinal nerve roots and ganglia',
+ 'nerves-of-left-lower-limb':'Nerves of left lower limb',
+ 'nerves-of-right-lower-limb':'Nerves of right lower limb',
+ 'nerves-of-left-upper-limb':'Nerves of left upper limb',
+ 'nerves-of-right-upper-limb':'Nerves of right upper limb',
+ 'intercostal-nerves-left':'Left intercostal nerves',
+ 'intercostal-nerves-right':'Right intercostal nerves',
+ 'sympathetic-trunk-left':'Left sympathetic trunk',
+ 'sympathetic-trunk-right':'Right sympathetic trunk'
+};
+function describe(id){
+ const group=groupById(id);
+ const descriptions={
+  brain:'Cerebral surface structures grouped into one selectable mesh for this asset build.',
+  brainstem:'Includes midbrain, pons, medulla and selected surface landmarks. Fine nuclei are not included.',
+  cerebellum:'Cerebellar lobules and vermis grouped into one selectable mesh.',
+  deep:'Includes thalamus, basal nuclei, corpus callosum and related deep structures.',
+  cranial:'Cranial nerves are grouped by side; individual nerves are not independently selectable in this export.',
+  cord:'Spinal cord and cauda equina are represented in this grouped mesh. Internal grey and white matter detail is limited.',
+  roots:'Spinal nerve roots and ganglia grouped by side.',
+  peripheral:'Peripheral nerve groups from the source export; these are not a complete peripheral nerve atlas.'
+ };
+ return descriptions[group]||'Anatomical mesh from the source GLB. Review against standard references before using as teaching content.';
+}
+function makeMaterial(group){
+ return new THREE.MeshStandardMaterial({color:palette[group]||palette.other,roughness:.72,metalness:0,side:THREE.DoubleSide});
+}
+function select(mesh){
+ if(selected?.material?.emissive)selected.material.emissive.setHex(0x000000);
+ selected=mesh;
+ if(mesh?.material?.emissive)mesh.material.emissive.setHex(0x294b42);
+ if(!mesh){selectedPanel.innerHTML='<strong>Neuroaxis</strong><span>Select a visible structure in the 3D view.</span>';return;}
+ const id=mesh.userData.structureId;
+ selectedPanel.innerHTML='<strong></strong><span></span>';
+ selectedPanel.querySelector('strong').textContent=displayNames[id]||mesh.name||id;
+ selectedPanel.querySelector('span').textContent=describe(id);
+}
+function frameModel(box){
+ const size=box.getSize(new THREE.Vector3());
+ const center=box.getCenter(new THREE.Vector3());
+ const maxDim=Math.max(size.x,size.y,size.z);
+ const distance=(maxDim/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*1.45;
+ controls.target.copy(center);
+ camera.position.set(center.x,center.y,center.z+distance);
+ camera.near=Math.max(.001,maxDim/1000);
+ camera.far=Math.max(100,maxDim*20);
+ camera.updateProjectionMatrix();
+ controls.minDistance=Math.max(.05,maxDim*.08);
+ controls.maxDistance=maxDim*8;
+ controls.update();
+}
+function setError(message){
+ loading.classList.remove('hidden');
+ loading.innerHTML='<div><strong>Could not load the anatomical model</strong><span>'+message+'</span><p>Check the connection and reload. No schematic anatomy will be substituted.</p></div>';
+ status.textContent='Model loading failed';
+}
+const assetUrl='https://cdn.jsdelivr.net/gh/lucaspalharesbarbosa/astronaut-health-intelligence-platform@53b679287cc618724a175063cb7e8ed0c9587f4d/frontend/web/public/anatomy/nervous.glb';
+const loader=new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load(assetUrl,gltf=>{
+ const model=gltf.scene;
+ model.traverse(object=>{
+  if(!object.isMesh)return;
+  const id=object.name||'unlabelled-structure';
+  const group=groupById(id);
+  object.userData.structureId=id;
+  object.userData.group=group;
+  object.material=makeMaterial(group);
+  object.castShadow=false;
+  object.receiveShadow=false;
+  clickable.push(object);
+  structureMeshes.push(object);
+ });
+ modelRoot.add(model);
+ modelBounds=new THREE.Box3().setFromObject(modelRoot);
+ frameModel(modelBounds);
+ loading.classList.add('hidden');
+ status.textContent='Real GLB loaded · '+structureMeshes.length+' selectable mesh groups · source asset 694.6 KB';
+},event=>{
+ if(event.total>0)status.textContent='Loading model… '+Math.round(event.loaded/event.total*100)+'%';
+},error=>{
+ console.error('NeuroAxis model load failed',error);
+ setError('The external GLB could not be fetched or decoded.');
+});
+
+renderer.domElement.addEventListener('pointerup',event=>{
+ if(event.target!==renderer.domElement)return;
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hit=raycaster.intersectObjects(clickable,false)[0];
+ if(hit)select(hit.object);
+});
+document.querySelectorAll('[data-group]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const group=button.dataset.group;
+  const visible=!button.classList.contains('active');
+  button.classList.toggle('active',visible);
+  structureMeshes.forEach(mesh=>{if(mesh.userData.group===group)mesh.visible=visible;});
+  if(selected&&!selected.visible)select(null);
+ });
+});
+document.querySelector('#opacity').addEventListener('input',event=>{
+ const opacity=Number(event.target.value)/100;
+ document.querySelector('#opacityValue').textContent=Math.round(opacity*100)+'%';
+ structureMeshes.forEach(mesh=>{
+  mesh.material.transparent=opacity<1;
+  mesh.material.opacity=opacity;
+  mesh.material.depthWrite=opacity===1;
+ });
+});
+document.querySelector('#reset').addEventListener('click',()=>{
+ if(modelBounds)frameModel(modelBounds);
+});
+document.querySelector('#showAll').addEventListener('click',()=>{
+ structureMeshes.forEach(mesh=>mesh.visible=true);
+ document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));
+});
+function resize(){
+ const width=stage.clientWidth,height=stage.clientHeight;
+ if(!width||!height)return;
+ camera.aspect=width/height;camera.updateProjectionMatrix();
+ renderer.setSize(width,height);
+}
+if('ResizeObserver'in window)new ResizeObserver(resize).observe(stage);
+else window.addEventListener('resize',resize);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+animate();
+status.textContent='Renderer ready · waiting for anatomical asset';
 </script>
-</body></html>
+</body>
+</html>
