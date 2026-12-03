@@ -95,7 +95,11 @@ def main():
     parser.add_argument("--right-surface", required=True, type=Path)
     parser.add_argument("--map-index", type=int, default=0)
     parser.add_argument("--output", type=Path, default=Path("assets/atlas/brodmann-s900.json"))
+    parser.add_argument("--chunk-size", type=int, default=700_000,
+                        help="Maximum characters per browser-loadable text chunk")
     args = parser.parse_args()
+    if args.chunk_size < 1:
+        parser.error("--chunk-size must be a positive integer")
 
     label_table, dense = read_cifti_labels(args.labels, args.map_index)
     hemispheres = []
@@ -131,8 +135,15 @@ def main():
         "hemispheres": hemispheres,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
-    print(f"Wrote {args.output} with {total} independently selectable parcels")
+    serialized = json.dumps(payload, separators=(",", ":"))
+    args.output.write_text(serialized, encoding="utf-8")
+    for stale in args.output.parent.glob(f"{args.output.stem}.part-*.txt"):
+        stale.unlink()
+    for offset in range(0, len(serialized), args.chunk_size):
+        part = offset // args.chunk_size + 1
+        chunk_path = args.output.with_name(f"{args.output.stem}.part-{part:02d}.txt")
+        chunk_path.write_text(serialized[offset:offset + args.chunk_size], encoding="utf-8")
+    print(f"Wrote {args.output} and {part} browser-loadable chunks with {total} independently selectable parcels")
     for hemi in hemispheres:
         print(f"  {hemi['hemisphere']}: {len(hemi['areas'])} parcels, {hemi['vertexCount']} vertices")
 
