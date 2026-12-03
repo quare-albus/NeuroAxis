@@ -55,16 +55,17 @@ Candidate comparison and current GLB integration test: [Anatomical asset review]
 
 ### M1.4 — Brodmann area explorer
 
-Implementation review: [Brodmann area implementation](M1.4-BRODMANN-AREAS.md). The viewer now has an initial searchable area selector with hemisphere choice and teaching summaries. It is a catalogue-level prototype only; it does not yet highlight cortical parcels in 3D.
+Implementation review: [Brodmann area implementation](M1.4-BRODMANN-AREAS.md). The viewer adapter now targets the S900 MSMAll fsLR 32k cortical surface. The local build has generated 41 source parcels per hemisphere; the JSON is not yet committed pending confirmation of redistribution terms.
 - [x] Review existing interactive atlas approaches and identify a human Brodmann reference atlas.
 - [x] Add initial area search and independent catalogue selection.
 - [x] Add left, right and bilateral hemisphere selection.
-- [x] Choose a same-coordinate-space Conte69/fsLR cortical surface approach instead of guessing an overlay on the current GLB.
-- [x] Add an offline CIFTI/GIFTI-to-JSON asset builder.
-- [x] Add the viewer adapter for independent parcel meshes, hemisphere selection, direct raycasting and highlight/dim behaviour.
-- [ ] Obtain the atlas inputs under their applicable data-use terms and generate the parcel asset.
+- [x] Select a same-coordinate-space S900 MSMAll/fsLR cortical surface approach instead of guessing an overlay on the current GLB.
+- [x] Adapt the CIFTI/GIFTI-to-JSON builder to the supplied S900 surfaces and B05 label names.
+- [x] Generate and structurally validate a local atlas asset: 41 parcels per hemisphere, 82 total.
+- [x] Point the viewer adapter to the S900 atlas asset.
+- [ ] Confirm applicable data-use terms permit redistribution of the derived asset; add the JSON and required acknowledgements if permitted.
 - [ ] Test the generated atlas in a live browser and verify coordinate orientation.
-- [ ] Validate parcel boundaries, hemisphere and views against the source atlas and expert review.
+- [ ] Validate parcel boundaries, hemispheres and views against the source atlas and expert review.
 
 ### M1.5 — Reliability and performance
 - [x] Add initial loading and WebGL status messaging.
