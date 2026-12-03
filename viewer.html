@@ -50,12 +50,12 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 <button class="control active" data-group="peripheral">Peripheral nerves</button>
 </div>
 <h2>Brodmann area explorer</h2>
-<p>Choose a cortical area and hemisphere. Atlas geometry is being prepared separately; this selector does not yet highlight a cortical patch on the 3D model.</p>
+<p>Choose a cortical area and hemisphere to highlight its S900 surface parcel in 3D. Left and right hemispheres can be selected independently.</p>
 <input id="areaSearch" type="search" placeholder="Search area (e.g. BA 4, motor)" aria-label="Search Brodmann areas" style="width:100%;padding:10px;border-radius:8px;border:1px solid #344a63;background:#0c1727;color:#edf4fb">
-<div class="row"><label for="areaHemisphere">Hemisphere</label><select id="areaHemisphere" style="background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:7px"><option value="left">Left</option><option value="right">Right</option><option value="both">Both</option></select></div><div class="actions"><button class="control" id="atlasMode" disabled>3D cortical atlas unavailable</button></div><div id="atlasStatus" style="font-size:11px;color:#9aabc0;margin:6px 0">Surface parcel data has not been generated yet.</div>
+<div class="row"><label for="areaHemisphere">Hemisphere</label><select id="areaHemisphere" style="background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:7px"><option value="left">Left</option><option value="right">Right</option><option value="both">Both</option></select></div><div class="actions"><button class="control" id="atlasMode" disabled>3D cortical atlas unavailable</button></div><div id="atlasStatus" style="font-size:11px;color:#9aabc0;margin:6px 0">Loading S900 cortical surface parcels…</div>
 <div id="areaList" class="controls" style="grid-template-columns:1fr 1fr;max-height:190px;overflow:auto;margin-top:8px"></div>
 <div class="selected" id="areaInfo" style="margin-top:9px"><strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span></div>
-<div class="note">Important: classic Brodmann labels are not exact individual boundaries. Final 3D mapping requires a registered cortical atlas and validation against the current model.</div>
+<div class="note">Atlas note: Brodmann labels are an atlas-based approximation, not exact individual boundaries. Interpret functional associations alongside standard neuroanatomy references.</div>
 <h2>Selected structure</h2>
 <div class="selected" id="selected"><strong>Neuroaxis</strong><span>Select a visible structure in the 3D view.</span></div>
 <h2>Display</h2>
@@ -344,7 +344,7 @@ async function loadBrodmannSurface(){
   atlasRoot.visible=false;
   renderAreas();
  }catch(error){
-  atlasStatus.textContent='3D parcel asset not installed. Generate it with scripts/build_brodmann_atlas.py after obtaining the source atlas files.';
+  atlasStatus.textContent='Could not load the S900 atlas data. Check the eight atlas data files and reload.';
   document.querySelector('#atlasMode').disabled=true;
  }
 }
@@ -372,7 +372,7 @@ function selectArea(area){
  areaInfo.replaceChildren();
  const title=document.createElement('strong');title.textContent='BA '+area.id+' · '+area.name;
  const body=document.createElement('span');body.textContent=area.region+' · '+side+' hemisphere. '+area.function;
- const statusLine=document.createElement('span');statusLine.style.display='block';statusLine.style.marginTop='7px';statusLine.textContent=atlasLoaded?'S900 cortical atlas · independent surface parcel · '+(side==='both'?'both hemispheres':side+' hemisphere'):'Catalogue selection only. Generate and add the S900 parcel asset to enable 3D highlighting.';
+ const statusLine=document.createElement('span');statusLine.style.display='block';statusLine.style.marginTop='7px';statusLine.textContent=atlasLoaded?'S900 cortical atlas · independent surface parcel · '+(side==='both'?'both hemispheres':side+' hemisphere'):'3D highlighting unavailable. Check atlas data loading and reload.';
  areaInfo.append(title,body,statusLine);
  renderAreas();
  if(atlasLoaded){setAtlasMode(true);highlightAtlasArea(area,side);}
