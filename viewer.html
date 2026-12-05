@@ -475,7 +475,7 @@ document.querySelector('#showAll').addEventListener('click',()=>{
  structureMeshes.forEach(mesh=>mesh.visible=true);
  document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));
 });
-document.querySelector('#clearSelection').addEventListener('click',()=>{select(null);if(atlasMeshes.length)highlightAtlasArea(null,'both');});
+document.querySelector('#clearSelection').addEventListener('click',()=>{select(null);selectedArea=null;areaInfo.innerHTML='<strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span>';atlasMeshes.forEach(mesh=>{mesh.material.emissive.setHex(0x000000);mesh.material.emissiveIntensity=0;mesh.material.opacity=.22;mesh.material.transparent=true;mesh.material.depthWrite=false;});});
 function resize(){
  const width=stage.clientWidth,height=stage.clientHeight;
  if(!width||!height)return;
