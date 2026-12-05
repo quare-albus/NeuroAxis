@@ -243,13 +243,13 @@ function makeMaterial(group){
 function focusStructure(mesh){
  structureMeshes.forEach(item=>{
   const active=!mesh||item===mesh;
-  const opacity=active?modelOpacity:modelOpacity*.34;
-  item.material.transparent=opacity<1;
-  item.material.opacity=opacity;
-  item.material.depthWrite=active&&opacity>=.98;
-  item.material.color.setHex(palette[item.userData.group]||palette.other);
-  item.material.emissive.setHex(active&&mesh?0x00aebf:0x000000);
-  item.material.emissiveIntensity=active&&mesh?1.45:0;
+  const baseColor=new THREE.Color(palette[item.userData.group]||palette.other);
+  item.material.transparent=false;
+  item.material.opacity=1;
+  item.material.depthWrite=true;
+  item.material.color.copy(active?baseColor:baseColor.clone().multiplyScalar(.30));
+  item.material.emissive.setHex(active&&mesh?0x123b3c:0x000000);
+  item.material.emissiveIntensity=active&&mesh?.32:0;
   const outline=selectionOutlines.get(item);
   if(outline)outline.visible=Boolean(mesh&&active);
  });
@@ -267,7 +267,7 @@ function frameModel(box){
  const size=box.getSize(new THREE.Vector3());
  const center=box.getCenter(new THREE.Vector3());
  const maxDim=Math.max(size.x,size.y,size.z);
- const distance=(maxDim/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*1.12;
+ const distance=(maxDim/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*1.28;
  controls.target.copy(center);
  camera.position.set(center.x,center.y,center.z+distance);
  camera.near=Math.max(.001,maxDim/1000);
@@ -301,9 +301,9 @@ loader.load(assetUrl,gltf=>{
   structureMeshes.push(object);
  });
  structureMeshes.forEach(object=>{
-  const outlineMaterial=new THREE.MeshBasicMaterial({color:0x72fff0,side:THREE.BackSide,transparent:true,opacity:1,depthWrite:false,toneMapped:false});
+  const outlineMaterial=new THREE.MeshBasicMaterial({color:0x65f2df,side:THREE.BackSide,transparent:true,opacity:.82,depthWrite:false,depthTest:true,toneMapped:false});
   const outline=new THREE.Mesh(object.geometry,outlineMaterial);
-  outline.scale.setScalar(1.026);
+  outline.scale.setScalar(1.012);
   outline.renderOrder=5;
   outline.visible=false;
   outline.raycast=()=>{};
@@ -322,13 +322,30 @@ loader.load(assetUrl,gltf=>{
  setError('The external GLB could not be fetched or decoded.');
 });
 
+let tapStart=null;
+let activePointers=new Set();
+let multiPointerGesture=false;
+renderer.domElement.addEventListener('pointerdown',event=>{
+ activePointers.add(event.pointerId);
+ if(activePointers.size>1)multiPointerGesture=true;
+ if(activePointers.size===1)tapStart={id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now()};
+});
+renderer.domElement.addEventListener('pointercancel',event=>{
+ activePointers.delete(event.pointerId);
+ tapStart=null;
+ if(activePointers.size===0)multiPointerGesture=false;
+});
 renderer.domElement.addEventListener('pointerup',event=>{
- if(event.target!==renderer.domElement)return;
+ const start=tapStart;
+ const pointerCount=activePointers.size;
+ activePointers.delete(event.pointerId);
+ const isTap=event.target===renderer.domElement&&start&&start.id===event.pointerId&&!multiPointerGesture&&pointerCount===1&&Math.hypot(event.clientX-start.x,event.clientY-start.y)<8&&performance.now()-start.time<700;
+ if(activePointers.size===0){tapStart=null;multiPointerGesture=false;}
+ if(!isTap)return;
  const rect=renderer.domElement.getBoundingClientRect();
  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
  raycaster.setFromCamera(pointer,camera);
- const hit=raycaster.intersectObjects(clickable,false)[0];
  if(atlasMode){
   const atlasHit=raycaster.intersectObjects(atlasMeshes,false)[0];
   if(atlasHit){
@@ -337,7 +354,10 @@ renderer.domElement.addEventListener('pointerup',event=>{
    const area=brodmannAreas.find(item=>item.id===data.brodmannNumber)||{id:data.brodmannNumber,name:'Brodmann area '+data.brodmannNumber,region:'S900 cortical surface parcel',function:'Functional description requires review.',terms:''};
    selectArea(area);
   }
- }else if(hit)select(hit.object);
+ }else{
+  const hit=raycaster.intersectObjects(clickable,false)[0];
+  if(hit)select(hit.object);
+ }
 });
 const brodmannAreas=[
  {id:1,name:'Primary somatosensory cortex',region:'Postcentral gyrus',function:'Cutaneous sensory processing; part of the primary somatosensory cortex.',terms:'touch sensation sensory postcentral'},
