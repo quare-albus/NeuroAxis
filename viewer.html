@@ -81,6 +81,27 @@ body.embedded{min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:auto}
 .layout{min-height:100dvh;height:auto}
 #stage{height:80dvh!important;min-height:420px}
 canvas{touch-action:pan-y pinch-zoom}
+
+/* V1.0.119 mobile viewport and scroll corrections */
+html,body{width:100%;min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+body.embedded{display:block;min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.layout{display:block;width:100%;height:auto;min-height:0;overflow:visible}
+#stage{display:block;position:relative;width:100%;height:80svh!important;min-height:min(420px,80svh);max-height:80svh;overflow:hidden;flex:none}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom}
+.territory-switch{position:absolute;top:calc(env(safe-area-inset-top,0px) + 72px);left:50%;z-index:32;transform:translateX(-50%);max-width:calc(100vw - 24px);white-space:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.territory-tab{flex:0 0 auto;min-width:76px;min-height:44px;touch-action:pan-x}
+.clinical-workspace{position:relative;display:block;width:100%;min-width:0;overflow:visible}
+.four-tier-grid,.territory-profile{min-width:0}
+.profile-card,.tier-card{min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+ #stage{height:80svh!important;min-height:min(360px,80svh);max-height:80svh}
+ .territory-switch{top:calc(env(safe-area-inset-top,0px) + 72px);gap:4px;padding:4px}
+ .territory-tab{min-width:68px;padding:9px 13px}
+ .four-tier-grid,.territory-profile{grid-template-columns:minmax(0,1fr)}
+ .clinical-workspace{padding:14px 10px 36px}
+ .profile-heading{display:block}
+ .legend{justify-content:flex-start;margin-top:9px}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}
@@ -724,15 +745,15 @@ function animate(){requestAnimationFrame(animate);controls.update();renderer.ren
 animate();
 status.textContent='Renderer ready · waiting for anatomical asset';
 </script>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.118">V1.0.115</a>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.119">V1.0.119</a>
 <script>
 (()=>{
  const tag=document.getElementById('buildTag');
  if(!tag)return;
  if(new URLSearchParams(location.search).get('embed')==='1'){tag.hidden=true;return;}
- tag.textContent='V1.0.115';
+ tag.textContent='V1.0.119';
  tag.href='https://github.com/quare-albus/NeuroAxis/tree/main';
- tag.title='V1.0.115 · published build';
+ tag.title='V1.0.119 · published build';
 })();
 </script>
 </body>
