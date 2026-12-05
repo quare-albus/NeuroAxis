@@ -1,10 +1,11 @@
 # NeuroAxis — Project handover
 
 **Handover date:** 5 December 2026  
-**Latest implementation before this handover update:** `5e886b4e86a2febdbc3748c7f55335cf7f24b206`  
+**Published application commit:** `699d838713039a662a5ac29fcfd64f7038804083` (development merged to main; subsequent publication fixes are recorded in branch history)  
 **Working branch:** `development`  
 **Repository:** https://github.com/quare-albus/NeuroAxis  
-**Production/stable branch:** `main` (do not merge until the acceptance checks below pass)
+**Published/default branch:** `main`  
+**Working branch:** `development` (kept in sync with the published HTML shell and viewer)
 
 > This document is the working handover. Update it when a milestone, technical decision, blocker or failed approach changes. The live commit identifier is shown by the floating build tag on the landing page.
 
@@ -28,14 +29,14 @@ The project prioritises anatomical accuracy, traceable sources, mobile usability
 - The viewer uses GLTFLoader and MeshoptDecoder.
 - The viewer occupies the full viewport; its complete options drawer slides in from the upper-left menu control, with in-drawer section navigation, an embedded V1 roadmap and no separate app route.
 - The drawer now includes a Clinical localisation workspace derived from the project sketch: Time, Speech, Visual, Sensory, Motor, Cranial Nerves, ANS and Diagnosis. Each domain has three guided note fields. A draft is stored locally in the browser, can be restored after reload, copied as a summary, or cleared. Do not enter patient identifiers. This is documentation UX only; it does not calculate or validate localisation.
-- Mobile regression review: the clinical workspace and its navigation anchor are present in the development source, but the user's screenshot still showed the previous menu without Clinical. This indicates the deployed page was serving stale assets or an outdated Pages build. The parent hamburger also remained above the open drawer, obscuring its heading. The next patch hides the parent hamburger while the drawer is open and switches version display to a static, commit-count-verified value rather than relying on a browser-side GitHub API pagination header. The menu button is fixed above the scene with a high stacking order for mobile visibility.
+- Mobile regression review: the clinical workspace and its navigation anchor are present in the development source, but the user's screenshot still showed the previous menu without Clinical. The root cause was confirmed in the repository: `main`, the default branch, initially contained only `.gitignore`, `LICENSE` and `README.md`, while the application lived on `development` (97 commits ahead). The iframe cache key also did not match the current viewer revision, so the parent shell could keep loading an older viewer even after source updates. The full application was merged into `main`, and the current `index.html` and `viewer.html` were synchronised back to `development`. The iframe cache key now tracks the current viewer commit, and the version badge is static to avoid browser-side GitHub API pagination/CORS failures. The parent hamburger hides while the drawer is open. The menu button is fixed above the scene with a high stacking order for mobile visibility.
 - The model background has been shifted from near-black navy to a lighter slate-blue gradient; the fog and lighting are brighter, and anatomy groups use a more differentiated warm/cool palette. A subsequent mobile review showed the deployed build still lacked a reliably visible menu and still used the older framing/background. The landing page now owns a fixed top-left menu button outside the iframe and forwards open/close state to the embedded viewer. The embedded viewer's own menu button is hidden to avoid duplication. The model camera fit multiplier was adjusted to 1.28 after the 1.12 setting cropped too much of the full body on mobile.
 - Selection now keeps the selected structure in its anatomical group colour with a bright cyan outline/emissive accent, while fading other anatomy to 34% opacity. The selection panel exposes Fade others, Isolate, Hide selected and Restore all actions. The first highlight implementation over-emphasised the selected mesh with strong cyan emissive fill and transparent rendering of surrounding meshes. A subsequent screenshot showed detached cyan duplicate traces around branching anatomy. The scaled duplicate-outline mesh technique has now been removed entirely. Selection is applied directly to the original mesh material: a small colour lift and subtle emissive tint for the selected mesh, with other meshes kept opaque and dimmed. This avoids local-origin scaling artefacts and transparent sorting issues. Pointer selection now requires a short tap with less than 8 px movement; drags and multi-touch gestures no longer trigger accidental selection. Brodmann parcels use a brighter base surface and a clearer selected-parcel contrast.
 - Selecting an individual GLB mesh illuminates that mesh at full opacity with a brighter cyan emissive highlight and makes the remaining anatomy translucent. Selecting a Brodmann parcel applies the same visual hierarchy to the selected parcel, using a brighter cyan highlight, and dims other parcels. A clear-highlight action resets both anatomy and atlas highlights.
 - Brodmann atlas data is stored in eight text chunks under `assets/atlas/`; the viewer fetches all eight, concatenates them and parses the JSON.
 - Project planning and technical notes are in `docs/`.
 
-There is no verified automated test suite or deployment workflow documented at this handover. Do not assume a successful source commit means the deployed GitHub Pages build has been browser-tested.
+There is no verified automated test suite or deployment workflow documented at this handover. The GitHub Pages configuration endpoint was not available through the connected GitHub interface, and the live host could not be fetched from this environment. Both `main` and `development` now contain identical `index.html` and `viewer.html` blobs, so either branch-based Pages source receives the same shell/viewer implementation. Source-level verification is complete; live mobile browser verification remains pending.
 
 ## 3. What has been implemented
 
@@ -44,7 +45,7 @@ There is no verified automated test suite or deployment workflow documented at t
 - Repository and separate `development` and `main` branches exist.
 - Responsive landing page and V1 roadmap exist.
 - Three.js was selected for 3D rendering.
-- Development is intended to happen on `development`; `main` remains stable.
+- Development continues on `development`; the current application is published on `main`. Merge reviewed development changes into `main` for publication, then sync any publication-only fixes back to `development`.
 
 ### 3D viewer (M1)
 
