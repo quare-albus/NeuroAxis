@@ -211,8 +211,8 @@ function focusStructure(mesh){
   item.material.transparent=!active;
   item.material.opacity=active?1:.14;
   item.material.depthWrite=active;
-  item.material.emissive.setHex(active&&mesh?0x315e54:0x000000);
-  item.material.emissiveIntensity=active&&mesh?1.1:0;
+  item.material.emissive.setHex(active&&mesh?0x39d8c4:0x000000);
+  item.material.emissiveIntensity=active&&mesh?1.8:0;
  });
 }
 function select(mesh){
@@ -339,8 +339,8 @@ function setAtlasMode(enabled){
 function highlightAtlasArea(area,hemisphere){
  atlasMeshes.forEach(mesh=>{
   const matches=mesh.userData.brodmannNumber===area.id&&(hemisphere==='both'||mesh.userData.hemisphere===hemisphere);
-  mesh.material.emissive.setHex(matches?0x4a8878:0x000000);
-  mesh.material.emissiveIntensity=matches?1.7:0;
+  mesh.material.emissive.setHex(matches?0x39d8c4:0x000000);
+  mesh.material.emissiveIntensity=matches?2:0;
   mesh.material.opacity=matches?1:.12;
   mesh.material.transparent=!matches;
   mesh.material.depthWrite=matches;
