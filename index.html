@@ -10,8 +10,8 @@
 <meta name="description" content="NeuroAxis — an interactive 3D neuroanatomy learning environment.">
 <title>NeuroAxis</title>
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#09111e}
-#neuroaxis{display:block;width:100%;height:100%;border:0;background:#2c4054}
+*{box-sizing:border-box}html,body{width:100%;min-height:100%;height:auto;margin:0;overflow-x:hidden;overflow-y:auto;background:#09111e}
+#neuroaxis{display:block;width:100%;height:100dvh;min-height:100dvh;border:0;background:#2c4054;overflow:auto; -webkit-overflow-scrolling:touch}
 #globalMenu{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:10000;width:54px;height:54px;display:grid;place-items:center;border:2px solid #75eee1;border-radius:15px;background:#071522f7;color:#f2ffff;font:700 25px/1 system-ui;box-shadow:0 8px 28px #000b;touch-action:manipulation;cursor:pointer}
 #globalMenu:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #globalMenu[aria-expanded=true]{background:#16404a}
@@ -24,8 +24,8 @@ body.menu-open #globalMenu{visibility:hidden;opacity:0;pointer-events:none;trans
 </head>
 <body>
 <button id="globalMenu" type="button" aria-label="Open NeuroAxis navigation" aria-controls="neuroaxis" aria-expanded="false">☰</button>
-<iframe id="neuroaxis" src="./viewer.html?embed=1&v=5bda802f7bb4" title="NeuroAxis interactive 3D anatomy viewer" allow="fullscreen"></iframe>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.115">V1.0.115</a>
+<iframe id="neuroaxis" src="./viewer.html?embed=1&v=82065d9ffe41" title="NeuroAxis interactive 3D anatomy viewer" allow="fullscreen"></iframe>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.116">V1.0.116</a>
 <script>
 (()=> {
  const menu=document.getElementById('globalMenu');
@@ -45,8 +45,13 @@ body.menu-open #globalMenu{visibility:hidden;opacity:0;pointer-events:none;trans
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
   if(event.data?.type==='neuroaxis:menu-state')syncMenu(event.data.open);
+  if(event.data?.type==='neuroaxis:content-height'&&Number.isFinite(event.data.height)){
+   frame.style.height=Math.max(window.innerHeight,Math.ceil(event.data.height))+'px';
+  }
  });
- const version='V1.0.115';
+ frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'neuroaxis:request-height'},location.origin));
+ window.addEventListener('resize',()=>frame.contentWindow.postMessage({type:'neuroaxis:request-height'},location.origin));
+ const version='V1.0.116';
  tag.textContent=version;
  tag.href='https://github.com/quare-albus/NeuroAxis/tree/main';
  tag.title=version+' · published build';
