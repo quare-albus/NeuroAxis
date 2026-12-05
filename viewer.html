@@ -550,6 +550,127 @@ document.querySelector('#fadeOthers').addEventListener('click',()=>{if(selected)
 document.querySelector('#isolateSelected').addEventListener('click',()=>{if(!selected)return;structureMeshes.forEach(mesh=>{mesh.visible=mesh===selected;});document.querySelectorAll('[data-group]').forEach(button=>button.classList.toggle('active',structureMeshes.some(mesh=>mesh===selected&&mesh.userData.group===button.dataset.group)));document.querySelector('#isolateSelected').classList.add('active');});
 document.querySelector('#hideSelected').addEventListener('click',()=>{if(!selected)return;const hidden=selected;hidden.visible=false;select(null);document.querySelectorAll('[data-group]').forEach(button=>{const groupMeshes=structureMeshes.filter(mesh=>mesh.userData.group===button.dataset.group);button.classList.toggle('active',groupMeshes.some(mesh=>mesh.visible));});});
 document.querySelector('#clearSelection').addEventListener('click',()=>{structureMeshes.forEach(mesh=>mesh.visible=true);document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));select(null);selectedArea=null;areaInfo.innerHTML='<strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span>';atlasMeshes.forEach(mesh=>{mesh.material.color.setHex(0xc2d8e8);mesh.material.emissive.setHex(0x000000);mesh.material.emissiveIntensity=0;mesh.material.opacity=.42;mesh.material.transparent=true;mesh.material.depthWrite=false;});modelOpacity=1;document.querySelector('#opacity').value='100';document.querySelector('#opacityValue').textContent='100%';focusStructure(null);document.querySelector('#isolateSelected').classList.remove('active');document.querySelector('#fadeOthers').classList.remove('active');});
+const clinicalDomains={
+ time:{title:'Time course',description:'Establish onset, duration and evolution before localising.',fields:[
+  ['Onset / last known well','When was the patient last known well? Record exact onset if known.'],
+  ['Evolution','Sudden, stepwise, progressive, relapsing, fluctuating or static?'],
+  ['Duration and sequence','What appeared first? How have symptoms changed over time?']
+ ]},
+ speech:{title:'Speech and language',description:'Separate language dysfunction from speech motor or bulbar symptoms.',fields:[
+  ['Language','Fluency, comprehension, naming, repetition, reading and writing.'],
+  ['Speech production','Dysarthria, dysphonia, articulation, voice quality or speech initiation.'],
+  ['Swallow and bulbar symptoms','Dysphagia, choking, nasal regurgitation, cough strength or aspiration symptoms.']
+ ]},
+ visual:{title:'Visual system',description:'Record acuity, fields, pupils and ocular movement findings separately.',fields:[
+  ['Visual acuity and fields','Reduced acuity, field defect, neglect, transient loss or visual hallucinations.'],
+  ['Pupils and fundus','Size, symmetry, light response, RAPD and funduscopic findings.'],
+  ['Eye movements','Diplopia, gaze palsy, nystagmus, ptosis or abnormal alignment.']
+ ]},
+ sensory:{title:'Sensory system',description:'Specify modality, distribution, laterality and any sensory level.',fields:[
+  ['Modalities','Pain, temperature, light touch, vibration, joint position and cortical sensory testing.'],
+  ['Distribution and side','Face, arm, trunk, leg; dermatomal, peripheral nerve, hemibody or patchy pattern.'],
+  ['Sensory level / special findings','Truncal sensory level, allodynia, paraesthesia, extinction or sensory ataxia.']
+ ]},
+ motor:{title:'Motor system',description:'Document pattern and upper versus lower motor neuron signs.',fields:[
+  ['Power and distribution','Grade by muscle group; proximal/distal; focal, hemi-, para- or quadriparesis.'],
+  ['Tone and reflexes','Tone, deep tendon reflexes, clonus and symmetry.'],
+  ['Plantar and coordination','Plantar response, pronator drift, finger-nose, heel-shin and gait observations.']
+ ]},
+ cn:{title:'Cranial nerves',description:'Record the nerve, side and specific examination abnormality.',fields:[
+  ['CN I–VI','Smell, acuity/fields, pupils, ocular movements, facial sensation and mastication.'],
+  ['CN VII–VIII','Facial movement, taste where assessed, hearing, vestibular symptoms and nystagmus.'],
+  ['CN IX–XII','Palate, voice, swallow, cough, shoulder shrug and tongue movement.']
+ ]},
+ ans:{title:'Autonomic nervous system',description:'Capture autonomic symptoms and objective findings.',fields:[
+  ['Bladder and bowel','Retention, incontinence, urgency, constipation or altered bowel control.'],
+  ['Cardiovascular / vasomotor','Postural symptoms, orthostatic observations, sweating or temperature changes.'],
+  ['Other autonomic features','Pupillary changes, sexual function, secretomotor symptoms or skin changes.']
+ ]},
+ diagnosis:{title:'Working localisation',description:'A clinician-entered hypothesis. NeuroAxis does not infer or validate a diagnosis yet.',fields:[
+  ['Provisional anatomical site','Cortex, subcortical, brainstem, cerebellum, spinal cord, root, plexus, nerve, NMJ or muscle.'],
+  ['Side and level','Right / left / bilateral; segment, level or named structure if supported.'],
+  ['Reasoning and alternatives','Which findings support this localisation? What does not fit? What alternatives remain?']
+ ]}
+};
+const clinicalDraftKey='neuroaxis.clinical-draft.v1';
+let clinicalDraft={};
+let activeClinicalDomain='time';
+try{clinicalDraft=JSON.parse(localStorage.getItem(clinicalDraftKey)||'{}')||{};}catch(error){clinicalDraft={};}
+const clinicalFields=document.querySelector('#clinicalFields');
+const domainTitle=document.querySelector('#domainTitle');
+const domainDescription=document.querySelector('#domainDescription');
+const domainCount=document.querySelector('#domainCount');
+const clinicalFeedback=document.querySelector('#clinicalFeedback');
+const draftState=document.querySelector('#draftState');
+function domainValues(key){return clinicalDraft[key]||{};}
+function countDomainValues(key){const fields=clinicalDomains[key].fields;return fields.filter((field,index)=>(domainValues(key)[String(index)]||'').trim().length>0).length;}
+function saveClinicalDraft(){
+ try{
+  localStorage.setItem(clinicalDraftKey,JSON.stringify(clinicalDraft));
+  clinicalFeedback.textContent='Saved locally on this device · do not enter identifiable patient details.';
+  draftState.textContent='Saved locally';
+ }catch(error){
+  clinicalFeedback.textContent='Local storage unavailable in this browser. Keep a separate copy of important notes.';
+  draftState.textContent='Not saved';
+ }
+}
+function updateDomainCount(){
+ const count=countDomainValues(activeClinicalDomain);
+ domainCount.textContent=count+' / '+clinicalDomains[activeClinicalDomain].fields.length+' entered';
+}
+function renderClinicalDomain(key){
+ activeClinicalDomain=key;
+ const config=clinicalDomains[key];
+ domainTitle.textContent=config.title;
+ domainDescription.textContent=config.description;
+ clinicalFields.replaceChildren();
+ document.querySelectorAll('.domain-tab').forEach(button=>{
+  const active=button.dataset.domain===key;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+ config.fields.forEach((field,index)=>{
+  const wrapper=document.createElement('div');wrapper.className='clinical-field';
+  const label=document.createElement('label');label.textContent=field[0];
+  const input=document.createElement('textarea');
+  input.rows=2;input.maxLength=2000;input.placeholder=field[1];
+  input.value=domainValues(key)[String(index)]||'';
+  input.setAttribute('aria-label',field[0]);
+  input.addEventListener('input',()=>{
+   if(!clinicalDraft[key])clinicalDraft[key]={};
+   clinicalDraft[key][String(index)]=input.value;
+   updateDomainCount();saveClinicalDraft();
+  });
+  wrapper.append(label,input);clinicalFields.append(wrapper);
+ });
+ updateDomainCount();
+}
+document.querySelectorAll('.domain-tab').forEach(button=>button.addEventListener('click',()=>renderClinicalDomain(button.dataset.domain)));
+document.querySelector('#clearClinical').addEventListener('click',()=>{
+ clinicalDraft={};
+ try{localStorage.removeItem(clinicalDraftKey);}catch(error){}
+ renderClinicalDomain(activeClinicalDomain);
+ clinicalFeedback.textContent='Clinical draft cleared from this browser.';
+ draftState.textContent='Empty draft';
+});
+document.querySelector('#copyClinical').addEventListener('click',async()=>{
+ const lines=['NeuroAxis · Structured neurological profile','Note: clinician-entered observations; not a generated diagnosis.',''];
+ Object.entries(clinicalDomains).forEach(([key,config])=>{
+  lines.push(config.title);
+  config.fields.forEach((field,index)=>lines.push(field[0]+': '+(domainValues(key)[String(index)]||'—')));
+  lines.push('');
+ });
+ const summary=lines.join('\n');
+ try{
+  await navigator.clipboard.writeText(summary);
+  clinicalFeedback.textContent='Case summary copied to clipboard.';
+ }catch(error){
+  clinicalFeedback.textContent='Clipboard access unavailable. Select and copy the entered fields manually.';
+ }
+});
+renderClinicalDomain('time');
+if(Object.values(clinicalDraft).some(values=>Object.values(values||{}).some(value=>String(value||'').trim()))){draftState.textContent='Saved locally';clinicalFeedback.textContent='Previous draft restored from this browser · local to this device.';}
+
 function resize(){
  const width=stage.clientWidth,height=stage.clientHeight;
  if(!width||!height)return;
