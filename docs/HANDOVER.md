@@ -1,7 +1,7 @@
 # NeuroAxis — Project handover
 
 **Handover date:** 5 December 2026  
-**Latest implementation before the handover update:** `9503189dc2f72e6e41a38c252a081e5f87af83fd`  
+**Latest implementation before the handover update:** `ccd983621b431a7aa04b92340a7a1f209be49e40`  
 **Working branch:** `development`  
 **Repository:** https://github.com/quare-albus/NeuroAxis  
 **Production/stable branch:** `main` (do not merge until the acceptance checks below pass)
