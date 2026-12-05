@@ -16,7 +16,7 @@
 </head>
 <body>
 <iframe id="neuroaxis" src="./viewer.html?embed=1" title="NeuroAxis interactive 3D anatomy viewer" allow="fullscreen"></iframe>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis current version">V1.00.--</a>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis current version">V1.0.--</a>
 <script>
 (()=> {
  const tag=document.getElementById('buildTag');
@@ -32,13 +32,13 @@
    const link=listResponse.headers.get('Link')||'';
    const lastPage=link.match(/[?&]page=(\d+)>; rel="last"/);
    const buildNumber=lastPage?Number(lastPage[1]):1;
-   const version='V1.00.'+String(buildNumber).padStart(2,'0');
+   const version='V1.0.'+String(buildNumber).padStart(2,'0');
    tag.textContent=version;
    tag.href=commit.html_url||('https://github.com/quare-albus/NeuroAxis/commit/'+commit.sha);
    tag.title=version+' · '+(commit.commit?.message||'Development build')+' · '+commit.sha;
    tag.setAttribute('aria-label','NeuroAxis version '+version+'; open this commit on GitHub');
   }catch(error){
-   tag.textContent='V1.00.--';
+   tag.textContent='V1.0.--';
    tag.href='https://github.com/quare-albus/NeuroAxis/tree/development';
    tag.title='Version unavailable: GitHub could not be reached. Reload when online.';
   }
