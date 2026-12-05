@@ -33,6 +33,7 @@ body.embedded.expanded aside{display:block}
 .build-tag{position:fixed;right:14px;bottom:14px;z-index:100;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #3b526c;border-radius:999px;background:#0b1626ed;color:#c9d9e9;font:600 11px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.04em;box-shadow:0 8px 28px #0007;backdrop-filter:blur(12px);text-decoration:none;transition:border-color .2s,color .2s}
 .build-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:#63d7d0;box-shadow:0 0 10px #63d7d0aa}
 .build-tag:hover{border-color:#63d7d0;color:#63d7d0}
+.build-tag[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.build-tag{transition:none}}
 </style>
 <script type="importmap">
@@ -447,6 +448,7 @@ status.textContent='Renderer ready · waiting for anatomical asset';
 (()=>{
  const tag=document.getElementById('buildTag');
  if(!tag)return;
+ if(new URLSearchParams(location.search).get('embed')==='1'){tag.hidden=true;return;}
  const endpoint='https://api.github.com/repos/quare-albus/NeuroAxis/commits/development';
  async function refreshBuildTag(){
   try{
