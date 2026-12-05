@@ -249,7 +249,7 @@ function focusStructure(mesh){
   item.material.depthWrite=true;
   item.material.color.copy(active?baseColor:baseColor.clone().multiplyScalar(.30));
   item.material.emissive.setHex(active&&mesh?0x123b3c:0x000000);
-  item.material.emissiveIntensity=active&&mesh?.32:0;
+  item.material.emissiveIntensity=active&&mesh ? 0.32 : 0;
   const outline=selectionOutlines.get(item);
   if(outline)outline.visible=Boolean(mesh&&active);
  });
