@@ -1,7 +1,7 @@
 # NeuroAxis — Project handover
 
 **Handover date:** 5 December 2026  
-**Latest implementation before the handover update:** `96aa3a6183805749a3acba5b22718668417c5620`  
+**Latest implementation before the handover update:** `60438371396ff6f5ac6201b5db15e9d9be55e0c6`  
 **Working branch:** `development`  
 **Repository:** https://github.com/quare-albus/NeuroAxis  
 **Production/stable branch:** `main` (do not merge until the acceptance checks below pass)
@@ -27,7 +27,7 @@ The project prioritises anatomical accuracy, traceable sources, mobile usability
   `lucaspalharesbarbosa/astronaut-health-intelligence-platform/.../frontend/web/public/anatomy/nervous.glb`.
 - The viewer uses GLTFLoader and MeshoptDecoder.
 - The viewer occupies the full viewport; its options are in a slide-in menu rather than a permanent side panel or separate route.
-- Selecting an individual GLB mesh illuminates that mesh at full opacity and makes the remaining anatomy translucent. Selecting a Brodmann parcel applies the same visual hierarchy to the selected parcel and dims other parcels.
+- Selecting an individual GLB mesh illuminates that mesh at full opacity with a brighter cyan emissive highlight and makes the remaining anatomy translucent. Selecting a Brodmann parcel applies the same visual hierarchy to the selected parcel, using a brighter cyan highlight, and dims other parcels.
 - Brodmann atlas data is stored in eight text chunks under `assets/atlas/`; the viewer fetches all eight, concatenates them and parses the JSON.
 - Project planning and technical notes are in `docs/`.
 
