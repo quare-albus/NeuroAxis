@@ -128,6 +128,7 @@ For each pathway, record:
 **Target:** Explain what a selected structure does and what a lesion may affect.
 
 - [ ] Add concise function summaries for included structures.
+- [x] Add a structured clinical profile workspace for time, speech, visual, sensory, motor, cranial nerve and autonomic findings, plus a clinician-entered working localisation field (data capture only; no inference).
 - [ ] Add basic lesion-site selection for supported pathways.
 - [ ] Show expected motor, sensory or cranial nerve effects.
 - [ ] Explain laterality and findings above, at and below a lesion where relevant.
