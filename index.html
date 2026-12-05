@@ -24,8 +24,8 @@ body.menu-open #globalMenu{visibility:hidden;opacity:0;pointer-events:none;trans
 </head>
 <body>
 <button id="globalMenu" type="button" aria-label="Open NeuroAxis navigation" aria-controls="neuroaxis" aria-expanded="false">☰</button>
-<iframe id="neuroaxis" src="./viewer.html?embed=1&v=9445a245cb84" title="NeuroAxis interactive 3D anatomy viewer" allow="fullscreen" scrolling="yes"></iframe>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.119">V1.0.119</a>
+<iframe id="neuroaxis" src="./viewer.html?embed=1&v=bf881d95fcf3" title="NeuroAxis interactive 3D anatomy viewer" allow="fullscreen" scrolling="yes"></iframe>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.120">V1.0.120</a>
 <script>
 (()=> {
  const menu=document.getElementById('globalMenu');
@@ -46,7 +46,7 @@ body.menu-open #globalMenu{visibility:hidden;opacity:0;pointer-events:none;trans
   if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
   if(event.data?.type==='neuroaxis:menu-state')syncMenu(event.data.open);
 });
- const version='V1.0.119';
+ const version='V1.0.120';
  tag.textContent=version;
  tag.href='https://github.com/quare-albus/NeuroAxis/tree/main';
  tag.title=version+' · published build';
