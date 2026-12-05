@@ -46,8 +46,6 @@ body.menu-open #globalMenu{visibility:hidden;opacity:0;pointer-events:none;trans
   if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
   if(event.data?.type==='neuroaxis:menu-state')syncMenu(event.data.open);
 });
- frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'neuroaxis:request-height'},location.origin));
- window.addEventListener('resize',()=>frame.contentWindow.postMessage({type:'neuroaxis:request-height'},location.origin));
  const version='V1.0.118';
  tag.textContent=version;
  tag.href='https://github.com/quare-albus/NeuroAxis/tree/main';
