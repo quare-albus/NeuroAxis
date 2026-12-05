@@ -138,6 +138,7 @@ const drawerClose=document.querySelector('#drawerClose');
 function setMenuOpen(open){
  document.body.classList.toggle('menu-open',open);
  menuToggle.setAttribute('aria-expanded',String(open));
+ if(new URLSearchParams(location.search).get('embed')==='1'&&window.parent!==window)window.parent.postMessage({type:'neuroaxis:menu-state',open},location.origin);
 }
 menuToggle.addEventListener('click',()=>setMenuOpen(!document.body.classList.contains('menu-open')));
 window.addEventListener('message',event=>{if(event.origin!==location.origin)return;if(event.data?.type==='neuroaxis:menu')setMenuOpen(Boolean(event.data.open));});
