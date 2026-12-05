@@ -186,7 +186,7 @@ let atlasLoaded=false;
 let selected=null;
 let modelBounds=null;
 let modelOpacity=1;
-const selectionOutlines=new Map();
+
 
 const palette={
  brain:0xe8c5b2,brainstem:0xf0b86f,cerebellum:0xcab5ec,
@@ -247,11 +247,19 @@ function focusStructure(mesh){
   item.material.transparent=false;
   item.material.opacity=1;
   item.material.depthWrite=true;
-  item.material.color.copy(active?baseColor:baseColor.clone().multiplyScalar(.30));
-  item.material.emissive.setHex(active&&mesh?0x123b3c:0x000000);
-  item.material.emissiveIntensity=active&&mesh ? 0.32 : 0;
-  const outline=selectionOutlines.get(item);
-  if(outline)outline.visible=Boolean(mesh&&active);
+  if(active&&mesh){
+   item.material.color.copy(baseColor).lerp(new THREE.Color(0xffffff),.16);
+   item.material.emissive.copy(baseColor);
+   item.material.emissiveIntensity=.12;
+  }else if(!mesh){
+   item.material.color.copy(baseColor);
+   item.material.emissive.setHex(0x000000);
+   item.material.emissiveIntensity=0;
+  }else{
+   item.material.color.copy(baseColor).multiplyScalar(.34);
+   item.material.emissive.setHex(0x000000);
+   item.material.emissiveIntensity=0;
+  }
  });
 }
 function select(mesh){
@@ -300,16 +308,8 @@ loader.load(assetUrl,gltf=>{
   clickable.push(object);
   structureMeshes.push(object);
  });
- structureMeshes.forEach(object=>{
-  const outlineMaterial=new THREE.MeshBasicMaterial({color:0x65f2df,side:THREE.BackSide,transparent:true,opacity:.82,depthWrite:false,depthTest:true,toneMapped:false});
-  const outline=new THREE.Mesh(object.geometry,outlineMaterial);
-  outline.scale.setScalar(1.012);
-  outline.renderOrder=5;
-  outline.visible=false;
-  outline.raycast=()=>{};
-  object.add(outline);
-  selectionOutlines.set(object,outline);
- });
+ // Selection is rendered on the original mesh material. Do not clone/scale
+ // branching meshes: their local origins can create detached outline artefacts.
  modelRoot.add(model);
  modelBounds=new THREE.Box3().setFromObject(modelRoot);
  frameModel(modelBounds);
