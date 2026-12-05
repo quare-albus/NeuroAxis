@@ -82,7 +82,7 @@ body.embedded{min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:auto}
 #stage{height:80dvh!important;min-height:420px}
 canvas{touch-action:pan-y pinch-zoom}
 
-/* V1.0.119 mobile viewport and scroll corrections */
+/* V1.0.120 mobile viewport and scroll corrections */
 html,body{width:100%;min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
 body.embedded{display:block;min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .layout{display:block;width:100%;height:auto;min-height:0;overflow:visible}
@@ -605,7 +605,8 @@ document.querySelector('#fadeOthers').addEventListener('click',()=>{if(selected)
 document.querySelector('#isolateSelected').addEventListener('click',()=>{if(!selected)return;structureMeshes.forEach(mesh=>{mesh.visible=mesh===selected;});document.querySelectorAll('[data-group]').forEach(button=>button.classList.toggle('active',structureMeshes.some(mesh=>mesh===selected&&mesh.userData.group===button.dataset.group)));document.querySelector('#isolateSelected').classList.add('active');});
 document.querySelector('#hideSelected').addEventListener('click',()=>{if(!selected)return;const hidden=selected;hidden.visible=false;select(null);document.querySelectorAll('[data-group]').forEach(button=>{const groupMeshes=structureMeshes.filter(mesh=>mesh.userData.group===button.dataset.group);button.classList.toggle('active',groupMeshes.some(mesh=>mesh.visible));});});
 document.querySelector('#clearSelection').addEventListener('click',()=>{structureMeshes.forEach(mesh=>mesh.visible=true);document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));select(null);selectedArea=null;areaInfo.innerHTML='<strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span>';atlasMeshes.forEach(mesh=>{mesh.material.color.setHex(0xc2d8e8);mesh.material.emissive.setHex(0x000000);mesh.material.emissiveIntensity=0;mesh.material.opacity=.42;mesh.material.transparent=true;mesh.material.depthWrite=false;});modelOpacity=1;document.querySelector('#opacity').value='100';document.querySelector('#opacityValue').textContent='100%';focusStructure(null);document.querySelector('#isolateSelected').classList.remove('active');document.querySelector('#fadeOthers').classList.remove('active');});
-const territoryTabs=[...document.querySelectorAll('.territory-tab')];territoryTabs.forEach(tab=>tab.addEventListener('click',()=>{territoryTabs.forEach(item=>{const active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));});const territory=tab.dataset.territory;if(territory==='aca')return;document.querySelector('#territoryHeading').textContent=territory.toUpperCase()+' · '+(territory==='mca'?'Middle cerebral artery':'Posterior cerebral artery');document.querySelector('#territorySummary').textContent='Territory selector is active. Detailed four-tier formulation and 11-domain profile await the corresponding validated reference content.';document.querySelector('#territoryProfile').innerHTML='<article class="profile-card"><h4>'+territory.toUpperCase()+' profile pending</h4><p>ACA content is transcribed from the supplied screenshots. Add the MCA/PCA reference to populate this territory without guessing clinical findings.</p></article>';}));\nconst clinicalDomains={
+const territoryTabs=[...document.querySelectorAll('.territory-tab')];territoryTabs.forEach(tab=>tab.addEventListener('click',()=>{territoryTabs.forEach(item=>{const active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));});const territory=tab.dataset.territory;if(territory==='aca')return;document.querySelector('#territoryHeading').textContent=territory.toUpperCase()+' · '+(territory==='mca'?'Middle cerebral artery':'Posterior cerebral artery');document.querySelector('#territorySummary').textContent='Territory selector is active. Detailed four-tier formulation and 11-domain profile await the corresponding validated reference content.';document.querySelector('#territoryProfile').innerHTML='<article class="profile-card"><h4>'+territory.toUpperCase()+' profile pending</h4><p>ACA content is transcribed from the supplied screenshots. Add the MCA/PCA reference to populate this territory without guessing clinical findings.</p></article>';}));
+const clinicalDomains={
  hmf:{title:'Higher mental functions',description:'Assess cognition, behaviour and cortical functions systematically.',fields:[
   ['Consciousness and attention','Alertness, orientation, attention, concentration and fluctuation.'],
   ['Memory and executive function','Registration, recall, recent and remote memory, planning, abstraction and judgement.'],
@@ -745,15 +746,15 @@ function animate(){requestAnimationFrame(animate);controls.update();renderer.ren
 animate();
 status.textContent='Renderer ready · waiting for anatomical asset';
 </script>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.119">V1.0.119</a>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.120">V1.0.120</a>
 <script>
 (()=>{
  const tag=document.getElementById('buildTag');
  if(!tag)return;
  if(new URLSearchParams(location.search).get('embed')==='1'){tag.hidden=true;return;}
- tag.textContent='V1.0.119';
+ tag.textContent='V1.0.120';
  tag.href='https://github.com/quare-albus/NeuroAxis/tree/main';
- tag.title='V1.0.119 · published build';
+ tag.title='V1.0.120 · published build';
 })();
 </script>
 </body>
