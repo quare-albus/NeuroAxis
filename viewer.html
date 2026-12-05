@@ -175,7 +175,23 @@ if(new URLSearchParams(location.search).has('embed')){
   if(event.origin!==location.origin)return;
   if(event.data?.type==='neuroaxis:expand')document.body.classList.add('expanded');
   if(event.data?.type==='neuroaxis:collapse')document.body.classList.remove('expanded');
+  if(event.data?.type==='neuroaxis:request-height')sendNeuroAxisHeight();
+
  });
+}
+function sendNeuroAxisHeight(){
+ if(!document.body.classList.contains('embedded'))return;
+ const height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,window.innerHeight);
+ window.parent.postMessage({type:'neuroaxis:content-height',height},location.origin);
+}
+if(document.body.classList.contains('embedded')){
+ const scheduleHeight=()=>requestAnimationFrame(sendNeuroAxisHeight);
+ new ResizeObserver(scheduleHeight).observe(document.body);
+ new ResizeObserver(scheduleHeight).observe(document.documentElement);
+ window.addEventListener('load',scheduleHeight);
+ window.addEventListener('resize',scheduleHeight);
+ setTimeout(scheduleHeight,100);
+ setTimeout(scheduleHeight,700);
 }
 </script>
 <script type="module">
@@ -717,7 +733,7 @@ function animate(){requestAnimationFrame(animate);controls.update();renderer.ren
 animate();
 status.textContent='Renderer ready · waiting for anatomical asset';
 </script>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.115">V1.0.115</a>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.116">V1.0.115</a>
 <script>
 (()=>{
  const tag=document.getElementById('buildTag');
