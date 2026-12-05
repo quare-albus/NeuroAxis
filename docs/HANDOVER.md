@@ -26,7 +26,9 @@ The project prioritises anatomical accuracy, traceable sources, mobile usability
 - The viewer loads a GLB from a commit-pinned jsDelivr URL:
   `lucaspalharesbarbosa/astronaut-health-intelligence-platform/.../frontend/web/public/anatomy/nervous.glb`.
 - The viewer uses GLTFLoader and MeshoptDecoder.
-- The viewer occupies the full viewport; its complete options drawer slides in from the upper-left menu control, with in-drawer section navigation, an embedded V1 roadmap and no separate app route.
+- The viewer occupies the full viewport; its complete options drawer slides in from the upper-left menu control, with in-drawer section navigation, an embedded V1 roadmap and no separate app route. The menu button is fixed above the scene with a high stacking order for mobile visibility.
+- The model background has been shifted from near-black navy to a lighter slate-blue gradient; the fog and lighting are brighter, and anatomy groups use a more differentiated warm/cool palette.
+- Selection now keeps the selected structure in its anatomical group colour with a bright cyan outline/emissive accent, while fading other anatomy to 34% opacity. The selection panel exposes Fade others, Isolate, Hide selected and Restore all actions. Brodmann parcels use a brighter base surface and a clearer selected-parcel contrast.
 - Selecting an individual GLB mesh illuminates that mesh at full opacity with a brighter cyan emissive highlight and makes the remaining anatomy translucent. Selecting a Brodmann parcel applies the same visual hierarchy to the selected parcel, using a brighter cyan highlight, and dims other parcels. A clear-highlight action resets both anatomy and atlas highlights.
 - Brodmann atlas data is stored in eight text chunks under `assets/atlas/`; the viewer fetches all eight, concatenates them and parses the JSON.
 - Project planning and technical notes are in `docs/`.
@@ -110,7 +112,8 @@ There is no verified automated test suite or deployment workflow documented at t
 
 ### Immediate: validate the current integrated experience
 
-- [ ] Confirm the upper-left menu opens from the left and contains anatomy visibility, Brodmann search/hemisphere/selection, clear highlight, opacity, reset, show all, roadmap and credits.
+- [ ] Confirm the upper-left menu opens from the left and contains anatomy visibility, Brodmann search/hemisphere/selection, fade/isolate/hide/restore actions, opacity, reset, show all, roadmap and credits.
+- [ ] Confirm the lighter slate-blue background and revised anatomy palette improve visibility on a mid-range phone.
 
 - [ ] Confirm the single-screen model fills the viewport on phone and desktop, with all options accessible from the slide-in menu and no navigation to separate app pages.
 - [ ] Tap individual structures and Brodmann parcels; verify the selected anatomy is bright/full-opacity and all non-selected anatomy is translucent.
@@ -169,7 +172,7 @@ Do not add another large feature yet. First run a focused validation pass on the
 1. Work on `development`; keep `main` stable.
 2. Make small, focused commits with descriptive messages.
 3. After each meaningful commit, update this handover if status, decisions, blockers or next steps changed.
-4. The floating tag displays `V1.0.xx`, using the live total commit count on `development` for the final numeric component. At the 64-commit checkpoint before the latest UI updates, the displayed value was `V1.0.64`; subsequent commits increment the live count automatically. It refreshes on page load, tab visibility and every five minutes; no version-file commit is required.
+4. The floating tag displays `V1.0.xx`, using the live total commit count on `development` for the final numeric component. At the 73-commit checkpoint after the latest contrast and selection updates, the displayed value is `V1.0.73`; subsequent commits increment the live count automatically. It refreshes on page load, tab visibility and every five minutes; no version-file commit is required.
 5. The short SHA is a live development build identifier, not a release version. Use Git tags such as `v1.0.0` only for reviewed releases.
 6. Never mark an anatomical feature complete solely because it renders; require source and expert validation.
 7. Do not merge to `main` until the applicable acceptance criteria pass.
