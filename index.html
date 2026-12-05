@@ -31,6 +31,12 @@ section{padding:34px 0 58px}.section-head{display:flex;justify-content:space-bet
 footer{border-top:1px solid #ffffff12;padding:25px 0 35px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:15px}
 @media(max-width:760px){nav{gap:13px;font-size:12px}.hero{grid-template-columns:1fr;padding:52px 0 42px;gap:28px}.visual{min-height:300px}.grid{grid-template-columns:1fr}.section-head{display:block}.callout{display:block}.callout .btn{margin-top:15px}footer{display:block}footer span{display:block;margin-top:5px}}
 @media(max-width:420px){.wrap{width:min(100% - 28px,1080px)}nav a:nth-child(2){display:none}h1{font-size:43px}}
+
+.build-tag{position:fixed;right:14px;bottom:14px;z-index:2000;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #3b526c;border-radius:999px;background:#0b1626ed;color:#c9d9e9;font:600 11px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.04em;box-shadow:0 8px 28px #0007;backdrop-filter:blur(12px);text-decoration:none;transition:opacity .2s,border-color .2s,color .2s}
+.build-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:#63d7d0;box-shadow:0 0 10px #63d7d0aa}
+.build-tag:hover{border-color:#63d7d0;color:#63d7d0}
+body.viewer-open .build-tag{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.build-tag{transition:none}}
 </style></head><body>
 <header class="wrap"><a class="brand" href="#" aria-label="NeuroAxis home"><span class="mark">N</span><span>NeuroAxis</span></a><nav aria-label="Main navigation"><a href="#vision">Vision</a><a href="./viewer.html">3D viewer</a><a href="#modules">Modules</a><a href="#v1">V1 roadmap</a></nav></header>
 <main>
@@ -102,4 +108,32 @@ window.addEventListener('message',event=>{
  if(event.origin!==location.origin)return;
  if(event.data?.type==='neuroaxis:request-expand')expandViewer();
 });
-</script></body></html>
+</script><a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="Current development build; open GitHub commit">DEV · checking</a>
+<script>
+(()=>{
+ const tag=document.getElementById('buildTag');
+ if(!tag)return;
+ const endpoint='https://api.github.com/repos/quare-albus/NeuroAxis/commits/development';
+ async function refreshBuildTag(){
+  try{
+   const response=await fetch(endpoint,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+   if(!response.ok)throw new Error('GitHub API returned '+response.status);
+   const commit=await response.json();
+   if(!commit.sha)throw new Error('Commit SHA missing');
+   tag.textContent='DEV · '+commit.sha.slice(0,7);
+   tag.href=commit.html_url||('https://github.com/quare-albus/NeuroAxis/commit/'+commit.sha);
+   tag.title=(commit.commit?.message||'Development build')+' · '+commit.sha;
+   tag.setAttribute('aria-label','Development build '+commit.sha.slice(0,7)+'; open this commit on GitHub');
+  }catch(error){
+   tag.textContent='DEV · offline';
+   tag.href='https://github.com/quare-albus/NeuroAxis/tree/development';
+   tag.title='Could not retrieve the latest development commit. Reload when online.';
+   tag.setAttribute('aria-label','Development build status unavailable; open development branch');
+  }
+ }
+ refreshBuildTag();
+ window.setInterval(refreshBuildTag,300000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBuildTag();});
+})();
+</script>
+</body></html>
