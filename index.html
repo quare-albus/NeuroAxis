@@ -12,6 +12,8 @@
 #globalMenu{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:10000;width:54px;height:54px;display:grid;place-items:center;border:2px solid #75eee1;border-radius:15px;background:#071522f7;color:#f2ffff;font:700 25px/1 system-ui;box-shadow:0 8px 28px #000b;touch-action:manipulation;cursor:pointer}
 #globalMenu:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #globalMenu[aria-expanded=true]{background:#16404a}
+body.menu-open #globalMenu{visibility:hidden;opacity:0;pointer-events:none;transform:scale(.92)}
+#globalMenu{transition:opacity .16s ease,transform .16s ease,visibility .16s ease}
 .build-tag{position:fixed;right:14px;bottom:14px;z-index:100;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #3b526c;border-radius:999px;background:#0b1626ed;color:#c9d9e9;font:600 11px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.04em;box-shadow:0 8px 28px #0007;backdrop-filter:blur(12px);text-decoration:none}
 .build-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:#63d7d0;box-shadow:0 0 10px #63d7d0aa}
 .build-tag:hover{border-color:#63d7d0;color:#63d7d0}
@@ -19,42 +21,33 @@
 </head>
 <body>
 <button id="globalMenu" type="button" aria-label="Open NeuroAxis navigation" aria-controls="neuroaxis" aria-expanded="false">☰</button>
-<iframe id="neuroaxis" src="./viewer.html?embed=1&v=99cbede94821" title="NeuroAxis interactive 3D anatomy viewer" allow="fullscreen"></iframe>
+<iframe id="neuroaxis" src="./viewer.html?embed=1&v=a3d62a249f50" title="NeuroAxis interactive 3D anatomy viewer" allow="fullscreen"></iframe>
 <a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis current version">V1.0.--</a>
 <script>
 (()=> {
  const menu=document.getElementById('globalMenu');
  const frame=document.getElementById('neuroaxis');
- let menuOpen=false;
- menu.addEventListener('click',()=>{menuOpen=!menuOpen;menu.setAttribute('aria-expanded',String(menuOpen));menu.setAttribute('aria-label',menuOpen?'Close NeuroAxis navigation':'Open NeuroAxis navigation');frame.contentWindow.postMessage({type:'neuroaxis:menu',open:menuOpen},location.origin);});
- window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==frame.contentWindow)return;if(event.data?.type==='neuroaxis:menu-state'){menuOpen=Boolean(event.data.open);menu.setAttribute('aria-expanded',String(menuOpen));menu.setAttribute('aria-label',menuOpen?'Close NeuroAxis navigation':'Open NeuroAxis navigation');}});
  const tag=document.getElementById('buildTag');
- const endpoint='https://api.github.com/repos/quare-albus/NeuroAxis/commits/development';
- async function refreshBuildTag(){
-  try{
-   const response=await fetch(endpoint,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-   if(!response.ok)throw new Error('GitHub API unavailable');
-   const commit=await response.json();
-   if(!commit.sha)throw new Error('Commit SHA unavailable');
-   const listResponse=await fetch('https://api.github.com/repos/quare-albus/NeuroAxis/commits?sha=development&per_page=1',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-   if(!listResponse.ok)throw new Error('Commit count unavailable');
-   const link=listResponse.headers.get('Link')||'';
-   const lastPage=link.match(/[?&]page=(\d+)>; rel="last"/);
-   const buildNumber=lastPage?Number(lastPage[1]):1;
-   const version='V1.0.'+String(buildNumber).padStart(2,'0');
-   tag.textContent=version;
-   tag.href=commit.html_url||('https://github.com/quare-albus/NeuroAxis/commit/'+commit.sha);
-   tag.title=version+' · '+(commit.commit?.message||'Development build')+' · '+commit.sha;
-   tag.setAttribute('aria-label','NeuroAxis version '+version+'; open this commit on GitHub');
-  }catch(error){
-   tag.textContent='V1.0.--';
-   tag.href='https://github.com/quare-albus/NeuroAxis/tree/development';
-   tag.title='Version unavailable: GitHub could not be reached. Reload when online.';
-  }
+ let menuOpen=false;
+ function syncMenu(open){
+  menuOpen=Boolean(open);
+  document.body.classList.toggle('menu-open',menuOpen);
+  menu.setAttribute('aria-expanded',String(menuOpen));
+  menu.setAttribute('aria-label',menuOpen?'Close NeuroAxis navigation':'Open NeuroAxis navigation');
  }
- refreshBuildTag();
- window.setInterval(refreshBuildTag,300000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBuildTag();});
+ menu.addEventListener('click',()=>{
+  syncMenu(!menuOpen);
+  frame.contentWindow.postMessage({type:'neuroaxis:menu',open:menuOpen},location.origin);
+ });
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==frame.contentWindow)return;
+  if(event.data?.type==='neuroaxis:menu-state')syncMenu(event.data.open);
+ });
+ const version='V1.0.98';
+ tag.textContent=version;
+ tag.href='https://github.com/quare-albus/NeuroAxis/commit/a3d62a249f50aabb37d12614de168cef974f9960';
+ tag.title=version+' · verified development branch commit count';
+ tag.setAttribute('aria-label','NeuroAxis version '+version);
 })();
 </script>
 </body>
