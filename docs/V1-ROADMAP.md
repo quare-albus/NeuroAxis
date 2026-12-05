@@ -47,11 +47,12 @@ Candidate comparison and current GLB integration test: [Anatomical asset review]
 
 ### M1.4 — Structure interaction
 - [x] Add basic click/tap selection to the prototype geometry.
-- [ ] Support selection on the final anatomical model.
-- [ ] Add independent visibility controls for model structures.
-- [ ] Add highlight and isolate actions.
-- [ ] Add opacity controls for surrounding anatomy.
-- [ ] Display the selected structure's name and concise description.
+- [x] Support click/tap selection on individual meshes in the current evaluation model.
+- [x] Add independent visibility controls for model structure groups.
+- [x] Highlight the selected mesh at full opacity and make non-selected anatomy translucent.
+- [ ] Add a dedicated isolate action and stable IDs for all final-model structures.
+- [x] Make surrounding anatomy translucent during selection; retain a global opacity control for manual adjustment.
+- [x] Display the selected structure's name and concise description in the navigation drawer.
 
 ### M1.4 — Brodmann area explorer
 
@@ -75,7 +76,7 @@ Implementation review: [Brodmann area implementation](M1.4-BRODMANN-AREAS.md). T
 - [ ] Optimise model size, texture size and rendering performance.
 - [ ] Test on at least one mobile browser and one desktop browser.
 
-**Acceptance:** A licensed anatomical model loads reliably. The learner can rotate, zoom, pan, reset, select structures and control visibility on a phone and desktop. The viewer remains responsive on a mid-range phone. Schematic geometry is only a development placeholder and does not count as anatomical completion.
+**Acceptance:** A licensed anatomical model loads reliably. The learner can rotate, zoom, pan, reset, select structures and control visibility on a phone and desktop. The selected structure is bright and all other anatomy is translucent. The model fills the screen; options remain in a navigation drawer without opening separate pages. The viewer remains responsive on a mid-range phone. Schematic geometry is only a development placeholder and does not count as anatomical completion.
 
 ## Milestone 2 — Selectable anatomy and visual layers
 
