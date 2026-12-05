@@ -22,6 +22,13 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 .actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1;text-align:center}
 #status{font-size:11px;color:#9aabc0;margin-top:12px;overflow-wrap:anywhere}.credit{font-size:11px;color:#8ea2b8;border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
 @media(max-width:720px){.layout{height:calc(100dvh - 62px);grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}aside{border-left:0;border-top:1px solid var(--line);padding:13px 15px;max-height:43dvh}.note{margin:8px 0}h2{margin:13px 0 8px}}
+body.embedded header{display:none}
+body.embedded .layout{height:100dvh;display:block}
+body.embedded #stage{height:100%;min-height:0}
+body.embedded aside{display:none}
+body.embedded.expanded .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px}
+body.embedded.expanded aside{display:block}
+@media(max-width:720px){body.embedded.expanded .layout{height:100dvh;grid-template-columns:1fr;grid-template-rows:minmax(260px,1fr) auto}body.embedded.expanded aside{border-left:0;border-top:1px solid var(--line);padding:13px 15px;max-height:43dvh}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}
@@ -73,6 +80,16 @@ Web-ready GLB adaptation by Astronaut Health Intelligence Platform, distributed 
 </div>
 </aside>
 </div>
+<script>
+if(new URLSearchParams(location.search).has('embed')){
+ document.body.classList.add('embedded');
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin)return;
+  if(event.data?.type==='neuroaxis:expand')document.body.classList.add('expanded');
+  if(event.data?.type==='neuroaxis:collapse')document.body.classList.remove('expanded');
+ });
+}
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
