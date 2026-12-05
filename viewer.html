@@ -70,6 +70,12 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 .domain-content{padding:11px;background:#0c1827;border:1px solid #293d52;border-radius:10px}.domain-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.domain-heading strong{display:block;font-size:13px}.domain-heading span{display:block;font-size:11px;color:#a4b5c7;margin-top:2px}.domain-heading #domainCount{flex:none;font-variant-numeric:tabular-nums;color:#8bdccd}
 .clinical-fields{display:grid;gap:10px}.clinical-field label{display:block;color:#dce8f4;font-size:11px;font-weight:650;margin-bottom:5px}.clinical-field textarea{display:block;width:100%;min-height:66px;resize:vertical;padding:9px 10px;border:1px solid #354b60;border-radius:8px;background:#142438;color:#f0f6fb;font:12px/1.45 system-ui;outline:none}.clinical-field textarea:focus{border-color:#69d7ca;box-shadow:0 0 0 2px #69d7ca22}.clinical-field textarea::placeholder{color:#8195a9}.clinical-actions{display:flex;gap:7px;margin-top:10px}.clinical-actions .control{flex:1;text-align:center;font-size:11px}.clinical-footnote{min-height:16px;margin-top:8px;color:#8fa4b8;font-size:10px}
 @media(max-width:720px){.clinical-workspace{padding:10px}.domain-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.domain-content{padding:9px}}
+/* Mobile scroll fix: let vertical swipes pass through the 3D canvas to the page. */
+html,body{min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto}
+.layout{min-height:100dvh;height:auto}
+canvas{touch-action:pan-y pinch-zoom}
+.domain-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.domain-tab{flex:0 0 auto!important;min-width:94px;scroll-snap-align:start}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}
