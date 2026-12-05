@@ -8,27 +8,26 @@
 <style>
 :root{color-scheme:dark;--bg:#09111e;--panel:#111d2e;--line:#2b3e55;--muted:#9aabc0;--text:#edf4fb;--cyan:#63d7d0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-header{height:62px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;background:#0d1828}
-a{color:var(--cyan);text-decoration:none}.brand{font-weight:750;letter-spacing:.03em}.layout{height:calc(100dvh - 62px);display:grid;grid-template-columns:minmax(0,1fr) 310px}
-#stage{position:relative;min-width:0;min-height:360px;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#1b3047 0,#0b1626 58%,#08111d 100%)}
-canvas{display:block;width:100%;height:100%;touch-action:none}.hint{position:absolute;left:16px;bottom:14px;color:#9aabc0;font-size:12px;background:#0b1626c9;padding:7px 10px;border:1px solid #ffffff16;border-radius:8px;pointer-events:none}
+header{position:fixed;z-index:30;top:12px;left:14px;right:14px;height:48px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+a{color:var(--cyan);text-decoration:none}.brand{font-weight:800;letter-spacing:.04em;background:#0b1626d9;border:1px solid #ffffff22;border-radius:11px;padding:9px 12px;pointer-events:auto;backdrop-filter:blur(12px)}
+.menu-toggle,.drawer-close{pointer-events:auto;border:1px solid #496078;background:#0b1626e8;color:#eaf4ff;border-radius:11px;padding:10px 14px;font:650 13px system-ui;cursor:pointer;backdrop-filter:blur(12px)}
+.menu-toggle:hover,.drawer-close:hover{border-color:var(--cyan);color:var(--cyan)}
+.layout{height:100dvh;width:100vw;display:block}
+#stage{position:relative;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#1b3047 0,#0b1626 58%,#08111d 100%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}.hint{position:absolute;left:18px;bottom:16px;color:#a9bbcd;font-size:12px;background:#0b1626c9;padding:8px 11px;border:1px solid #ffffff16;border-radius:9px;pointer-events:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#b9c9d9;background:#0b1626;z-index:2}#loading.hidden{display:none}#loading strong{display:block;font-size:15px;margin-bottom:5px}
-aside{background:#101b2b;border-left:1px solid var(--line);padding:18px;overflow:auto}
-h1{font-size:17px;margin:0 0 4px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#9aabc0;margin:20px 0 10px}
+aside{position:fixed;z-index:40;top:0;right:0;width:min(390px,92vw);height:100dvh;background:#101b2bf5;border-left:1px solid var(--line);padding:18px;overflow:auto;transform:translateX(102%);transition:transform .24s ease;box-shadow:-24px 0 70px #0006}
+body.menu-open aside{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #ffffff18}
+h1{font-size:17px;margin:0}h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#9aabc0;margin:20px 0 10px}
 p{color:var(--muted);font-size:13px}.note{padding:10px;border:1px solid #715e39;background:#342a1738;border-radius:9px;color:#e6c98f;font-size:12px;margin:12px 0}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.control{background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:9px 10px;text-align:left;font:inherit;cursor:pointer}.control.active{border-color:var(--cyan);background:#16343a;color:#a9f3e9}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;color:#c6d4e2;font-size:13px}
-input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;border:1px solid var(--line);background:#0c1727;border-radius:10px;min-height:82px}.selected strong{display:block;margin-bottom:4px}.selected span{color:var(--muted);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;border:1px solid var(--line);background:#0c1727;border-radius:10px;min-height:72px}.selected strong{display:block;margin-bottom:4px}.selected span{color:var(--muted);font-size:12px}
 .actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1;text-align:center}
 #status{font-size:11px;color:#9aabc0;margin-top:12px;overflow-wrap:anywhere}.credit{font-size:11px;color:#8ea2b8;border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
-@media(max-width:720px){.layout{height:calc(100dvh - 62px);grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}aside{border-left:0;border-top:1px solid var(--line);padding:13px 15px;max-height:43dvh}.note{margin:8px 0}h2{margin:13px 0 8px}}
-body.embedded header{display:none}
-body.embedded .layout{height:100dvh;display:block}
-body.embedded #stage{height:100%;min-height:0}
-body.embedded aside{display:none}
-body.embedded.expanded .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px}
-body.embedded.expanded aside{display:block}
-@media(max-width:720px){body.embedded.expanded .layout{height:100dvh;grid-template-columns:1fr;grid-template-rows:minmax(260px,1fr) auto}body.embedded.expanded aside{border-left:0;border-top:1px solid var(--line);padding:13px 15px;max-height:43dvh}}
+@media(max-width:720px){.hint{left:10px;bottom:10px;font-size:11px}aside{padding:14px}.note{margin:8px 0}h2{margin:15px 0 8px}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
 
 .build-tag{position:fixed;right:14px;bottom:14px;z-index:100;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #3b526c;border-radius:999px;background:#0b1626ed;color:#c9d9e9;font:600 11px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.04em;box-shadow:0 8px 28px #0007;backdrop-filter:blur(12px);text-decoration:none;transition:border-color .2s,color .2s}
 .build-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:#63d7d0;box-shadow:0 0 10px #63d7d0aa}
@@ -41,15 +40,15 @@ body.embedded.expanded aside{display:block}
 </script>
 </head>
 <body>
-<header><a class="brand" href="./">← NeuroAxis</a><span style="color:#9aabc0;font-size:12px">3D viewer · anatomical model test</span></header>
+<header><a class="brand" href="#" aria-label="NeuroAxis">NeuroAxis</a><button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="optionsDrawer">☰ Menu</button></header>
 <div class="layout">
 <main id="stage" aria-label="Interactive 3D neuroaxis model">
   <div id="loading"><div><strong>Loading anatomical model…</strong><span>Downloading the nervous-system GLB asset.</span></div></div>
-  <div class="hint">Drag to rotate · Pinch or scroll to zoom · Tap a structure to inspect</div>
+  <div class="hint">Drag to rotate · Pinch to zoom · Tap any structure to highlight</div>
 </main>
-<aside>
-<h1>Explore the neuroaxis</h1>
-<p>First real-model integration test using a segmented nervous-system asset.</p>
+<aside id="optionsDrawer" aria-label="Navigation and model options">
+<div class="drawer-head"><h1>Explore neuroaxis</h1><button class="drawer-close" id="drawerClose" aria-label="Close menu">Close ×</button></div>
+<p>All controls stay here while the 3D model remains in view.</p>
 <div class="note">This is a reference model for software testing, not yet an anatomy-verified teaching model. Small brainstem nuclei, meninges and some fine structures are absent. Tracts are not yet mapped.</div>
 <h2>Visible structures</h2>
 <div class="controls" id="structureControls">
@@ -106,6 +105,16 @@ const stage=document.querySelector('#stage');
 const loading=document.querySelector('#loading');
 const status=document.querySelector('#status');
 const selectedPanel=document.querySelector('#selected');
+const menuToggle=document.querySelector('#menuToggle');
+const drawerClose=document.querySelector('#drawerClose');
+function setMenuOpen(open){
+ document.body.classList.toggle('menu-open',open);
+ menuToggle.setAttribute('aria-expanded',String(open));
+}
+menuToggle.addEventListener('click',()=>setMenuOpen(!document.body.classList.contains('menu-open')));
+drawerClose.addEventListener('click',()=>setMenuOpen(false));
+window.addEventListener('keydown',event=>{if(event.key==='Escape')setMenuOpen(false);});
+
 
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x0b1626,3.5,9);
@@ -196,11 +205,20 @@ function describe(id){
 function makeMaterial(group){
  return new THREE.MeshStandardMaterial({color:palette[group]||palette.other,roughness:.72,metalness:0,side:THREE.DoubleSide});
 }
+function focusStructure(mesh){
+ structureMeshes.forEach(item=>{
+  const active=!mesh||item===mesh;
+  item.material.transparent=!active;
+  item.material.opacity=active?1:.14;
+  item.material.depthWrite=active;
+  item.material.emissive.setHex(active&&mesh?0x315e54:0x000000);
+  item.material.emissiveIntensity=active&&mesh?1.1:0;
+ });
+}
 function select(mesh){
- if(selected?.material?.emissive)selected.material.emissive.setHex(0x000000);
  selected=mesh;
- if(mesh?.material?.emissive)mesh.material.emissive.setHex(0x294b42);
- if(!mesh){selectedPanel.innerHTML='<strong>Neuroaxis</strong><span>Select a visible structure in the 3D view.</span>';return;}
+ focusStructure(mesh);
+ if(!mesh){selectedPanel.innerHTML='<strong>Neuroaxis</strong><span>Select a structure to illuminate it; all other anatomy remains visible but translucent.</span>';return;}
  const id=mesh.userData.structureId;
  selectedPanel.innerHTML='<strong></strong><span></span>';
  selectedPanel.querySelector('strong').textContent=displayNames[id]||mesh.name||id;
@@ -321,9 +339,9 @@ function setAtlasMode(enabled){
 function highlightAtlasArea(area,hemisphere){
  atlasMeshes.forEach(mesh=>{
   const matches=mesh.userData.brodmannNumber===area.id&&(hemisphere==='both'||mesh.userData.hemisphere===hemisphere);
-  mesh.material.emissive.setHex(matches?0x3b6258:0x000000);
-  mesh.material.emissiveIntensity=matches?1.25:0;
-  mesh.material.opacity=matches?1:.22;
+  mesh.material.emissive.setHex(matches?0x4a8878:0x000000);
+  mesh.material.emissiveIntensity=matches?1.7:0;
+  mesh.material.opacity=matches?1:.12;
   mesh.material.transparent=!matches;
   mesh.material.depthWrite=matches;
  });
@@ -456,15 +474,21 @@ status.textContent='Renderer ready · waiting for anatomical asset';
    if(!response.ok)throw new Error('GitHub API returned '+response.status);
    const commit=await response.json();
    if(!commit.sha)throw new Error('Commit SHA missing');
-   tag.textContent='DEV · '+commit.sha.slice(0,7);
+   const listResponse=await fetch('https://api.github.com/repos/quare-albus/NeuroAxis/commits?sha=development&per_page=1',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+   if(!listResponse.ok)throw new Error('Commit count unavailable');
+   const link=listResponse.headers.get('Link')||'';
+   const lastPage=link.match(/[?&]page=(\d+)>; rel="last"/);
+   const buildNumber=lastPage?Number(lastPage[1]):1;
+   const version='V1.00.'+String(buildNumber).padStart(2,'0');
+   tag.textContent=version;
    tag.href=commit.html_url||('https://github.com/quare-albus/NeuroAxis/commit/'+commit.sha);
-   tag.title=(commit.commit?.message||'Development build')+' · '+commit.sha;
-   tag.setAttribute('aria-label','Development build '+commit.sha.slice(0,7)+'; open this commit on GitHub');
+   tag.title=version+' · '+(commit.commit?.message||'Development build')+' · '+commit.sha;
+   tag.setAttribute('aria-label','NeuroAxis version '+version+'; open this commit on GitHub');
   }catch(error){
-   tag.textContent='DEV · offline';
+   tag.textContent='V1.00.--';
    tag.href='https://github.com/quare-albus/NeuroAxis/tree/development';
-   tag.title='Could not retrieve the latest development commit. Reload when online.';
-   tag.setAttribute('aria-label','Development build status unavailable; open development branch');
+   tag.title='Version unavailable: GitHub could not be reached. Reload when online.';
+   tag.setAttribute('aria-label','Version unavailable; open development branch');
   }
  }
  refreshBuildTag();
