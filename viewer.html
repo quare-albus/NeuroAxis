@@ -75,15 +75,15 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 <section id="clinicalWorkspace" class="clinical-workspace section-anchor">
  <div class="clinical-title-row"><div><h2>Clinical localisation</h2><p class="clinical-subtitle">Build a structured neurological profile alongside the 3D anatomy.</p></div><span class="draft-state" id="draftState">Local draft</span></div>
  <div class="clinical-safety">Record observed findings first. This workspace does not generate or validate a diagnosis.</div>
- <div class="domain-tabs" id="clinicalDomains" role="tablist" aria-label="Clinical finding domains">
-  <button class="domain-tab active" data-domain="time" role="tab" aria-selected="true">Time</button>
-  <button class="domain-tab" data-domain="speech" role="tab" aria-selected="false">Speech</button>
-  <button class="domain-tab" data-domain="visual" role="tab" aria-selected="false">Visual</button>
-  <button class="domain-tab" data-domain="sensory" role="tab" aria-selected="false">Sensory</button>
-  <button class="domain-tab" data-domain="motor" role="tab" aria-selected="false">Motor</button>
-  <button class="domain-tab" data-domain="cn" role="tab" aria-selected="false">CN</button>
-  <button class="domain-tab" data-domain="ans" role="tab" aria-selected="false">ANS</button>
-  <button class="domain-tab" data-domain="diagnosis" aria-pressed="false">Diagnosis</button>
+ <div class="domain-tabs" id="clinicalDomains" role="group" aria-label="Clinical finding domains">
+  <button type="button" class="domain-tab active" data-domain="time" aria-pressed="true">Time</button>
+  <button type="button" class="domain-tab" data-domain="speech" aria-pressed="false">Speech</button>
+  <button type="button" class="domain-tab" data-domain="visual" aria-pressed="false">Visual</button>
+  <button type="button" class="domain-tab" data-domain="sensory" aria-pressed="false">Sensory</button>
+  <button type="button" class="domain-tab" data-domain="motor" aria-pressed="false">Motor</button>
+  <button type="button" class="domain-tab" data-domain="cn" aria-pressed="false">CN</button>
+  <button type="button" class="domain-tab" data-domain="ans" aria-pressed="false">ANS</button>
+  <button type="button" class="domain-tab" data-domain="diagnosis" aria-pressed="false">Diagnosis</button>
  </div>
  <div class="domain-content">
   <div class="domain-heading"><div><strong id="domainTitle">Time course</strong><span id="domainDescription">Establish onset, duration and evolution before localising.</span></div><span id="domainCount">0 / 3</span></div>
@@ -586,7 +586,7 @@ const clinicalDomains={
   ['Cardiovascular / vasomotor','Postural symptoms, orthostatic observations, sweating or temperature changes.'],
   ['Other autonomic features','Pupillary changes, sexual function, secretomotor symptoms or skin changes.']
  ]},
- diagnosis:{title:'Working localisation',description:'A clinician-entered hypothesis. NeuroAxis does not infer or validate a diagnosis yet.',fields:[
+ diagnosis:{title:'Working localisation',description:'Record a working anatomical localisation and differential. NeuroAxis does not infer or validate a diagnosis.',fields:[
   ['Provisional anatomical site','Cortex, subcortical, brainstem, cerebellum, spinal cord, root, plexus, nerve, NMJ or muscle.'],
   ['Side and level','Right / left / bilateral; segment, level or named structure if supported.'],
   ['Reasoning and alternatives','Which findings support this localisation? What does not fit? What alternatives remain?']
@@ -633,6 +633,7 @@ function renderClinicalDomain(key){
   const wrapper=document.createElement('div');wrapper.className='clinical-field';
   const label=document.createElement('label');label.textContent=field[0];
   const input=document.createElement('textarea');
+  input.id='clinical-'+key+'-'+index;label.htmlFor=input.id;
   input.rows=2;input.maxLength=2000;input.placeholder=field[1];
   input.value=domainValues(key)[String(index)]||'';
   input.setAttribute('aria-label',field[0]);
