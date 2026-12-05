@@ -1,134 +1,46 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b1220">
-<meta name="description" content="NeuroAxis connects neuroanatomy, neural pathways, movement and neurological localisation.">
-<title>NeuroAxis — Explore the nervous system</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="NeuroAxis — an interactive 3D neuroanatomy learning environment.">
+<title>NeuroAxis</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364c;--muted:#9aabc0;--text:#edf4fb;--cyan:#63d7d0;--blue:#83aaff;--violet:#b7a0ff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% 8%,#18314a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-a{color:inherit;text-decoration:none}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
-.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.02em}.mark{width:34px;height:34px;border:1px solid #63d7d088;border-radius:11px;display:grid;place-items:center;color:var(--cyan);font-size:19px}
-nav{display:flex;gap:24px;color:var(--muted);font-size:14px}nav a:hover{color:var(--cyan)}
-.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:46px;align-items:center;padding:76px 0 66px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
-h1{font-size:clamp(42px,6vw,70px);line-height:1.03;letter-spacing:-.055em;margin:18px 0}h1 span{color:var(--cyan)}.lead{font-size:18px;color:#b7c6d8;max-width:590px}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:10px;font-weight:650;font-size:14px;border:1px solid var(--line);background:#14243a}.btn.primary{background:var(--cyan);color:#09202a;border-color:var(--cyan)}.btn:hover{transform:translateY(-1px)}
-.visual-shell{min-width:0;min-height:390px;position:relative}
-.visual{position:relative;width:100%;height:100%;min-height:390px;border:1px solid #344a63;border-radius:22px;background:#0b1626;overflow:hidden;box-shadow:0 24px 70px #0005;z-index:2;transition:top .65s cubic-bezier(.2,.8,.2,1),left .65s cubic-bezier(.2,.8,.2,1),width .65s cubic-bezier(.2,.8,.2,1),height .65s cubic-bezier(.2,.8,.2,1),border-radius .65s cubic-bezier(.2,.8,.2,1),box-shadow .65s cubic-bezier(.2,.8,.2,1)}
-.visual iframe{display:block;width:100%;height:100%;min-height:390px;border:0;background:#0b1626}
-.visual.expanded{position:fixed;inset:14px;width:auto;height:auto;min-height:0;border-radius:20px;z-index:1001;box-shadow:0 0 0 100vmax #050b14e8,0 28px 90px #0009}
-.visual.expanded iframe{height:100%;min-height:0}
-.viewer-actions{position:absolute;z-index:5;top:13px;right:13px;display:flex;gap:8px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .25s ease,transform .35s ease}
-.visual.expanded .viewer-actions{opacity:1;pointer-events:auto;transform:translateY(0)}
-.viewer-action{border:1px solid #52677f;background:#101e30eF;color:#eaf4ff;border-radius:10px;padding:9px 13px;font:600 13px system-ui;cursor:pointer;backdrop-filter:blur(12px)}
-.viewer-action:hover{border-color:var(--cyan);color:var(--cyan)}
-.expand-hint{position:absolute;left:13px;bottom:13px;z-index:5;padding:7px 10px;border:1px solid #ffffff25;border-radius:9px;background:#0b1626d9;color:#c8d8e8;font-size:12px;pointer-events:none;transition:opacity .2s}
-.visual.expanded .expand-hint{opacity:0}
-body.viewer-open{overflow:hidden}
-@media(max-width:760px){.visual-shell{min-height:330px}.visual,.visual iframe{min-height:330px}.visual.expanded{inset:7px;border-radius:14px}}
-section{padding:34px 0 58px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:20px}h2{font-size:27px;letter-spacing:-.03em;margin:0 0 5px}.sub{color:var(--muted);margin:0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:#111c2edb;border:1px solid var(--line);border-radius:15px;padding:20px}.num{font-size:12px;color:var(--cyan);font-weight:750;letter-spacing:.1em}.card h3{font-size:17px;margin:10px 0 6px}.card p{color:var(--muted);font-size:14px;margin:0}.status{display:inline-block;margin-top:13px;padding:4px 8px;border:1px solid #52637a;border-radius:99px;color:#b7c6d8;font-size:11px}
-.callout{border:1px solid #3c5c68;background:linear-gradient(100deg,#102c37,#111c2e);border-radius:16px;padding:23px 25px;display:flex;justify-content:space-between;gap:20px;align-items:center}.callout p{color:#b7c6d8;margin:5px 0 0;font-size:14px}.callout strong{font-size:18px}
-footer{border-top:1px solid #ffffff12;padding:25px 0 35px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:15px}
-@media(max-width:760px){nav{gap:13px;font-size:12px}.hero{grid-template-columns:1fr;padding:52px 0 42px;gap:28px}.visual{min-height:300px}.grid{grid-template-columns:1fr}.section-head{display:block}.callout{display:block}.callout .btn{margin-top:15px}footer{display:block}footer span{display:block;margin-top:5px}}
-@media(max-width:420px){.wrap{width:min(100% - 28px,1080px)}nav a:nth-child(2){display:none}h1{font-size:43px}}
-
-.build-tag{position:fixed;right:14px;bottom:14px;z-index:2000;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #3b526c;border-radius:999px;background:#0b1626ed;color:#c9d9e9;font:600 11px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.04em;box-shadow:0 8px 28px #0007;backdrop-filter:blur(12px);text-decoration:none;transition:opacity .2s,border-color .2s,color .2s}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#09111e}
+#neuroaxis{display:block;width:100%;height:100%;border:0;background:#09111e}
+.build-tag{position:fixed;right:14px;bottom:14px;z-index:100;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #3b526c;border-radius:999px;background:#0b1626ed;color:#c9d9e9;font:600 11px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.04em;box-shadow:0 8px 28px #0007;backdrop-filter:blur(12px);text-decoration:none}
 .build-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:#63d7d0;box-shadow:0 0 10px #63d7d0aa}
 .build-tag:hover{border-color:#63d7d0;color:#63d7d0}
-body.viewer-open .build-tag{opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.build-tag{transition:none}}
-</style></head><body>
-<header class="wrap"><a class="brand" href="#" aria-label="NeuroAxis home"><span class="mark">N</span><span>NeuroAxis</span></a><nav aria-label="Main navigation"><a href="#vision">Vision</a><a href="./viewer.html">3D viewer</a><a href="#modules">Modules</a><a href="#v1">V1 roadmap</a></nav></header>
-<main>
-<div class="wrap hero" id="vision"><div><div class="eyebrow">An interactive neuroanatomy project</div><h1>See the pathway.<br><span>Understand the signs.</span></h1><p class="lead">NeuroAxis aims to connect the human neuroaxis with neural pathways, movement and neurological localisation in one interactive 3D learning environment.</p><div class="actions"><a class="btn primary" href="#neuroaxisViewer" id="openViewer">Explore the 3D model</a><a class="btn" href="#v1">Explore the V1 plan</a><a class="btn" href="https://github.com/quare-albus/NeuroAxis">View source on GitHub ↗</a></div></div>
-<div class="visual-shell"><div class="visual" id="neuroaxisViewer"><iframe id="viewerFrame" src="./viewer.html?embed=1" title="Interactive 3D neuroaxis model" loading="eager" allow="fullscreen"></iframe><div class="viewer-actions"><button class="viewer-action" id="closeViewer" type="button">Close viewer ×</button></div><div class="expand-hint">Interactive 3D model · Drag to rotate · Tap to inspect</div></div></div></div>
-<section class="wrap" id="modules"><div class="section-head"><div><div class="eyebrow">The learning environment</div><h2>One body. Multiple ways to explore.</h2><p class="sub">Planned modules for progressive development.</p></div></div>
-<div class="grid">
-<article class="card"><div class="num">01 / ANATOMY</div><h3>Explore the body</h3><p>Rotate a translucent 3D body and reveal or hide anatomical layers and structures.</p><span class="status">Planned for V1</span></article>
-<article class="card"><div class="num">02 / PATHWAYS</div><h3>Trace the tracts</h3><p>Highlight ascending and descending pathways, inspect their course and understand decussation.</p><span class="status">Planned for V1</span></article>
-<article class="card"><div class="num">03 / SECTIONS</div><h3>Move through levels</h3><p>Connect selected regions of the neuroaxis to relevant brainstem and spinal cord cross-sections.</p><span class="status">Planned for V1</span></article>
-<article class="card"><div class="num">04 / MOVEMENT</div><h3>Understand gait</h3><p>Explore normal gait phases and compare selected abnormal gait patterns.</p><span class="status">Planned</span></article>
-<article class="card"><div class="num">05 / LOCALISATION</div><h3>Introduce a lesion</h3><p>Select an anatomical site and explore which pathways and functions may be affected.</p><span class="status">Planned</span></article>
-<article class="card"><div class="num">06 / LEARNING</div><h3>Go both ways</h3><p>Learn from anatomy to symptoms and from neurological findings back to possible lesion sites.</p><span class="status">Planned</span></article>
-</div></section>
-<section class="wrap" id="v1"><div class="callout"><div><strong>First milestone: a working 3D neuroaxis viewer</strong><p>Start with a rotatable model, selectable structures and reliable highlighting. Add pathways and cross-sections before gait and localisation.</p></div><a class="btn primary" href="https://github.com/quare-albus/NeuroAxis/blob/development/docs/V1-ROADMAP.md">Read the V1 roadmap ↗</a></div></section>
-</main><footer class="wrap"><strong>NeuroAxis</strong><span>Early project scaffold · Not a clinical decision-support tool</span></footer>
+</style>
+</head>
+<body>
+<iframe id="neuroaxis" src="./viewer.html?embed=1" title="NeuroAxis interactive 3D anatomy viewer" allow="fullscreen"></iframe>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis current version">V1.00.--</a>
 <script>
-const viewer=document.querySelector('#neuroaxisViewer');
-const frame=document.querySelector('#viewerFrame');
-const shell=document.querySelector('.visual-shell');
-const openButton=document.querySelector('#openViewer');
-const closeButton=document.querySelector('#closeViewer');
-let expanded=false;
-function notifyViewer(type){frame.contentWindow?.postMessage({type:'neuroaxis:'+type},location.origin);}
-function expandViewer(){
- if(expanded)return;
- expanded=true;
- const rect=viewer.getBoundingClientRect();
- viewer.style.position='fixed';
- viewer.style.top=rect.top+'px';
- viewer.style.left=rect.left+'px';
- viewer.style.width=rect.width+'px';
- viewer.style.height=rect.height+'px';
- viewer.style.inset='auto';
- document.body.classList.add('viewer-open');
- requestAnimationFrame(()=>{
-  viewer.classList.add('expanded');
-  viewer.style.top=window.matchMedia('(max-width:760px)').matches?'7px':'14px';
-  viewer.style.left=window.matchMedia('(max-width:760px)').matches?'7px':'14px';
-  viewer.style.width='calc(100vw - '+(window.matchMedia('(max-width:760px)').matches?'14px':'28px')+')';
-  viewer.style.height='calc(100dvh - '+(window.matchMedia('(max-width:760px)').matches?'14px':'28px')+')';
-  notifyViewer('expand');
- });
-}
-function collapseViewer(){
- if(!expanded)return;
- expanded=false;
- const rect=shell.getBoundingClientRect();
- viewer.classList.remove('expanded');
- viewer.style.top=rect.top+'px';
- viewer.style.left=rect.left+'px';
- viewer.style.width=rect.width+'px';
- viewer.style.height=rect.height+'px';
- notifyViewer('collapse');
- document.body.classList.remove('viewer-open');
- window.setTimeout(()=>{
-  viewer.style.position='';
-  viewer.style.top='';
-  viewer.style.left='';
-  viewer.style.width='';
-  viewer.style.height='';
-  viewer.style.inset='';
- },680);
-}
-openButton.addEventListener('click',event=>{event.preventDefault();expandViewer();});
-closeButton.addEventListener('click',collapseViewer);
-window.addEventListener('keydown',event=>{if(event.key==='Escape')collapseViewer();});
-window.addEventListener('message',event=>{
- if(event.origin!==location.origin)return;
- if(event.data?.type==='neuroaxis:request-expand')expandViewer();
-});
-</script><a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="Current development build; open GitHub commit">DEV · checking</a>
-<script>
-(()=>{
+(()=> {
  const tag=document.getElementById('buildTag');
- if(!tag)return;
  const endpoint='https://api.github.com/repos/quare-albus/NeuroAxis/commits/development';
  async function refreshBuildTag(){
   try{
    const response=await fetch(endpoint,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-   if(!response.ok)throw new Error('GitHub API returned '+response.status);
+   if(!response.ok)throw new Error('GitHub API unavailable');
    const commit=await response.json();
-   if(!commit.sha)throw new Error('Commit SHA missing');
-   tag.textContent='DEV · '+commit.sha.slice(0,7);
+   if(!commit.sha)throw new Error('Commit SHA unavailable');
+   const listResponse=await fetch('https://api.github.com/repos/quare-albus/NeuroAxis/commits?sha=development&per_page=1',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+   if(!listResponse.ok)throw new Error('Commit count unavailable');
+   const link=listResponse.headers.get('Link')||'';
+   const lastPage=link.match(/[?&]page=(\d+)>; rel="last"/);
+   const buildNumber=lastPage?Number(lastPage[1]):1;
+   const version='V1.00.'+String(buildNumber).padStart(2,'0');
+   tag.textContent=version;
    tag.href=commit.html_url||('https://github.com/quare-albus/NeuroAxis/commit/'+commit.sha);
-   tag.title=(commit.commit?.message||'Development build')+' · '+commit.sha;
-   tag.setAttribute('aria-label','Development build '+commit.sha.slice(0,7)+'; open this commit on GitHub');
+   tag.title=version+' · '+(commit.commit?.message||'Development build')+' · '+commit.sha;
+   tag.setAttribute('aria-label','NeuroAxis version '+version+'; open this commit on GitHub');
   }catch(error){
-   tag.textContent='DEV · offline';
+   tag.textContent='V1.00.--';
    tag.href='https://github.com/quare-albus/NeuroAxis/tree/development';
-   tag.title='Could not retrieve the latest development commit. Reload when online.';
-   tag.setAttribute('aria-label','Development build status unavailable; open development branch');
+   tag.title='Version unavailable: GitHub could not be reached. Reload when online.';
   }
  }
  refreshBuildTag();
@@ -136,4 +48,5 @@ window.addEventListener('message',event=>{
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBuildTag();});
 })();
 </script>
-</body></html>
+</body>
+</html>
