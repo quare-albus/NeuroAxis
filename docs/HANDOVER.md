@@ -1,6 +1,7 @@
 # NeuroAxis — Project handover
 
 **Handover date:** 5 December 2026  
+**Latest implementation before the handover update:** `9503189dc2f72e6e41a38c252a081e5f87af83fd`  
 **Working branch:** `development`  
 **Repository:** https://github.com/quare-albus/NeuroAxis  
 **Production/stable branch:** `main` (do not merge until the acceptance checks below pass)
@@ -101,7 +102,7 @@ There is no verified automated test suite or deployment workflow documented at t
 6. **Mobile performance unknown:** the atlas is approximately 5.55 MB of JSON split across eight requests. Rendering, memory use and interaction performance on a mid-range phone need measurement.
 7. **Transition needs real-device testing:** verify iframe resizing, touch interaction, viewport changes, browser chrome/safe areas, scroll locking and close behaviour. The current animation uses fixed timing and should be checked for reduced-motion accessibility.
 8. **No confirmed CI/deployment automation:** no GitHub Actions workflow was found at the checked deployment workflow paths. Confirm repository Pages settings and deployment source.
-9. **Version indicator:** the floating tag should display the current `development` branch commit identifier dynamically. It is a build identifier, not a formal semantic release number. If the GitHub API is unavailable, the UI must show an honest fallback rather than a stale version.
+9. **Version indicator runtime check pending:** the floating tag is implemented on the landing page and standalone viewer, but its live GitHub API request still needs browser verification. It is a build identifier, not a formal semantic release number. If the GitHub API is unavailable, the UI shows an honest offline fallback rather than a stale version.
 
 ## 6. Work remaining — prioritised
 
@@ -161,7 +162,7 @@ Do not add another large feature yet. First run a focused validation pass on the
 1. Work on `development`; keep `main` stable.
 2. Make small, focused commits with descriptive messages.
 3. After each meaningful commit, update this handover if status, decisions, blockers or next steps changed.
-4. The floating tag reads the latest `development` commit from GitHub and displays its short SHA. This updates after a push without requiring a follow-up commit.
+4. The floating tag on both pages reads the latest `development` commit from GitHub and displays its short SHA. It updates on page load, tab visibility and a five-minute refresh interval after a push, without requiring a follow-up commit.
 5. The short SHA is a live development build identifier, not a release version. Use Git tags such as `v1.0.0` only for reviewed releases.
 6. Never mark an anatomical feature complete solely because it renders; require source and expert validation.
 7. Do not merge to `main` until the applicable acceptance criteria pass.
