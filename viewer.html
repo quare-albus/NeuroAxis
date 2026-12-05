@@ -290,6 +290,12 @@ loader.load(assetUrl,gltf=>{
   object.userData.group=group;
   object.material=makeMaterial(group);
   object.userData.baseColor=palette[group]||palette.other;
+  object.castShadow=false;
+  object.receiveShadow=false;
+  clickable.push(object);
+  structureMeshes.push(object);
+ });
+ structureMeshes.forEach(object=>{
   const outlineMaterial=new THREE.MeshBasicMaterial({color:0x55fff0,side:THREE.BackSide,transparent:true,opacity:.98,depthWrite:false,toneMapped:false});
   const outline=new THREE.Mesh(object.geometry,outlineMaterial);
   outline.scale.setScalar(1.018);
@@ -298,10 +304,6 @@ loader.load(assetUrl,gltf=>{
   outline.raycast=()=>{};
   object.add(outline);
   selectionOutlines.set(object,outline);
-  object.castShadow=false;
-  object.receiveShadow=false;
-  clickable.push(object);
-  structureMeshes.push(object);
  });
  modelRoot.add(model);
  modelBounds=new THREE.Box3().setFromObject(modelRoot);
