@@ -1,7 +1,7 @@
 # NeuroAxis — Project handover
 
 **Handover date:** 5 December 2026  
-**Latest implementation before the handover update:** `ccd983621b431a7aa04b92340a7a1f209be49e40`  
+**Latest implementation before the handover update:** `96aa3a6183805749a3acba5b22718668417c5620`  
 **Working branch:** `development`  
 **Repository:** https://github.com/quare-albus/NeuroAxis  
 **Production/stable branch:** `main` (do not merge until the acceptance checks below pass)
@@ -22,10 +22,12 @@ The project prioritises anatomical accuracy, traceable sources, mobile usability
 - Plain HTML, CSS and JavaScript; no application framework or build step is currently required.
 - Three.js ES modules provide the 3D scene, camera and interaction.
 - `index.html` is the landing page.
-- `viewer.html` is the standalone 3D viewer and is also embedded in the landing page through an iframe.
+- `viewer.html` contains the single-screen 3D viewer and its slide-in navigation drawer. `index.html` is a full-viewport shell that embeds the same viewer so the public landing route opens directly into the model.
 - The viewer loads a GLB from a commit-pinned jsDelivr URL:
   `lucaspalharesbarbosa/astronaut-health-intelligence-platform/.../frontend/web/public/anatomy/nervous.glb`.
 - The viewer uses GLTFLoader and MeshoptDecoder.
+- The viewer occupies the full viewport; its options are in a slide-in menu rather than a permanent side panel or separate route.
+- Selecting an individual GLB mesh illuminates that mesh at full opacity and makes the remaining anatomy translucent. Selecting a Brodmann parcel applies the same visual hierarchy to the selected parcel and dims other parcels.
 - Brodmann atlas data is stored in eight text chunks under `assets/atlas/`; the viewer fetches all eight, concatenates them and parses the JSON.
 - Project planning and technical notes are in `docs/`.
 
@@ -102,12 +104,15 @@ There is no verified automated test suite or deployment workflow documented at t
 6. **Mobile performance unknown:** the atlas is approximately 5.55 MB of JSON split across eight requests. Rendering, memory use and interaction performance on a mid-range phone need measurement.
 7. **Transition needs real-device testing:** verify iframe resizing, touch interaction, viewport changes, browser chrome/safe areas, scroll locking and close behaviour. The current animation uses fixed timing and should be checked for reduced-motion accessibility.
 8. **No confirmed CI/deployment automation:** no GitHub Actions workflow was found at the checked deployment workflow paths. Confirm repository Pages settings and deployment source.
-9. **Version indicator runtime check pending:** the floating tag is implemented on the landing page and standalone viewer, but its live GitHub API request still needs browser verification. It is a build identifier, not a formal semantic release number. If the GitHub API is unavailable, the UI shows an honest offline fallback rather than a stale version.
+9. **Version indicator runtime check pending:** the floating tag is implemented in `V1.xx.xx` format and derives the final number from the `development` branch commit count. Its GitHub API request and increment behaviour still need browser verification. It is a development build counter, not a formal semantic release tag.
 
 ## 6. Work remaining — prioritised
 
 ### Immediate: validate the current integrated experience
 
+- [ ] Confirm the single-screen model fills the viewport on phone and desktop, with all options accessible from the slide-in menu and no navigation to separate app pages.
+- [ ] Tap individual structures and Brodmann parcels; verify the selected anatomy is bright/full-opacity and all non-selected anatomy is translucent.
+- [ ] Confirm the version label follows `V1.xx.xx` and increments after a new commit reaches `development`.
 - [ ] Open the deployed development build on an Android phone and a desktop browser.
 - [ ] Confirm the GLB loads; test orbit, zoom, pan, tap selection, visibility, opacity and reset.
 - [ ] Confirm the landing page displays the actual interactive model without first navigating away.
@@ -162,7 +167,7 @@ Do not add another large feature yet. First run a focused validation pass on the
 1. Work on `development`; keep `main` stable.
 2. Make small, focused commits with descriptive messages.
 3. After each meaningful commit, update this handover if status, decisions, blockers or next steps changed.
-4. The floating tag on both pages reads the latest `development` commit from GitHub and displays its short SHA. It updates on page load, tab visibility and a five-minute refresh interval after a push, without requiring a follow-up commit.
+4. The floating tag displays `V1.xx.xx`, using the commit count on `development` for the final numeric component. It refreshes on page load, tab visibility and every five minutes; no version-file commit is required.
 5. The short SHA is a live development build identifier, not a release version. Use Git tags such as `v1.0.0` only for reviewed releases.
 6. Never mark an anatomical feature complete solely because it renders; require source and expert validation.
 7. Do not merge to `main` until the applicable acceptance criteria pass.
