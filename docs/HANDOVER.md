@@ -1,7 +1,7 @@
 # NeuroAxis — Project handover
 
 **Handover date:** 5 December 2026  
-**Latest implementation before the handover update:** `2516e1c0c189068913cc49ca16e8e4de84b81ec3`  
+**Latest implementation before this handover update:** `5e886b4e86a2febdbc3748c7f55335cf7f24b206`  
 **Working branch:** `development`  
 **Repository:** https://github.com/quare-albus/NeuroAxis  
 **Production/stable branch:** `main` (do not merge until the acceptance checks below pass)
@@ -26,8 +26,8 @@ The project prioritises anatomical accuracy, traceable sources, mobile usability
 - The viewer loads a GLB from a commit-pinned jsDelivr URL:
   `lucaspalharesbarbosa/astronaut-health-intelligence-platform/.../frontend/web/public/anatomy/nervous.glb`.
 - The viewer uses GLTFLoader and MeshoptDecoder.
-- The viewer occupies the full viewport; its options are in a slide-in menu rather than a permanent side panel or separate route.
-- Selecting an individual GLB mesh illuminates that mesh at full opacity with a brighter cyan emissive highlight and makes the remaining anatomy translucent. Selecting a Brodmann parcel applies the same visual hierarchy to the selected parcel, using a brighter cyan highlight, and dims other parcels.
+- The viewer occupies the full viewport; its complete options drawer slides in from the upper-left menu control, with in-drawer section navigation, an embedded V1 roadmap and no separate app route.
+- Selecting an individual GLB mesh illuminates that mesh at full opacity with a brighter cyan emissive highlight and makes the remaining anatomy translucent. Selecting a Brodmann parcel applies the same visual hierarchy to the selected parcel, using a brighter cyan highlight, and dims other parcels. A clear-highlight action resets both anatomy and atlas highlights.
 - Brodmann atlas data is stored in eight text chunks under `assets/atlas/`; the viewer fetches all eight, concatenates them and parses the JSON.
 - Project planning and technical notes are in `docs/`.
 
@@ -110,6 +110,8 @@ There is no verified automated test suite or deployment workflow documented at t
 
 ### Immediate: validate the current integrated experience
 
+- [ ] Confirm the upper-left menu opens from the left and contains anatomy visibility, Brodmann search/hemisphere/selection, clear highlight, opacity, reset, show all, roadmap and credits.
+
 - [ ] Confirm the single-screen model fills the viewport on phone and desktop, with all options accessible from the slide-in menu and no navigation to separate app pages.
 - [ ] Tap individual structures and Brodmann parcels; verify the selected anatomy is bright/full-opacity and all non-selected anatomy is translucent.
 - [ ] Confirm the version label follows `V1.xx.xx` and increments after a new commit reaches `development`.
@@ -167,7 +169,7 @@ Do not add another large feature yet. First run a focused validation pass on the
 1. Work on `development`; keep `main` stable.
 2. Make small, focused commits with descriptive messages.
 3. After each meaningful commit, update this handover if status, decisions, blockers or next steps changed.
-4. The floating tag displays `V1.xx.xx`, using the commit count on `development` for the final numeric component. It refreshes on page load, tab visibility and every five minutes; no version-file commit is required.
+4. The floating tag displays `V1.0.xx`, using the live total commit count on `development` for the final numeric component. At the 64-commit checkpoint before the latest UI updates, the displayed value was `V1.0.64`; subsequent commits increment the live count automatically. It refreshes on page load, tab visibility and every five minutes; no version-file commit is required.
 5. The short SHA is a live development build identifier, not a release version. Use Git tags such as `v1.0.0` only for reviewed releases.
 6. Never mark an anatomical feature complete solely because it renders; require source and expert validation.
 7. Do not merge to `main` until the applicable acceptance criteria pass.
