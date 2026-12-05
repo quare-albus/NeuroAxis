@@ -76,7 +76,7 @@ html,body{min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto}
 canvas{touch-action:pan-y pinch-zoom}
 .domain-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .domain-tab{flex:0 0 auto!important;min-width:94px;scroll-snap-align:start}
-</style>
+.territory-switch{position:absolute;z-index:25;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:5px;border:1px solid #ffffff30;border-radius:14px;background:#091525ef;box-shadow:0 8px 28px #0008;max-width:calc(100vw - 140px)}.territory-tab{min-width:76px;padding:10px 18px;border:1px solid transparent;border-radius:10px;background:transparent;color:#c5d5e5;font:750 14px system-ui;cursor:pointer;touch-action:pan-x}.territory-tab.active{background:#25cdb9;color:#06212a;border-color:#6af0df}#stage{height:80dvh!important;min-height:420px}.clinical-workspace{width:100%;max-width:1100px;margin:0 auto;padding:18px 14px 42px}.four-tier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 22px}.tier-card,.profile-card,.prototype-summary{background:#101a2b;border:1px solid #2b3e55;border-radius:13px;padding:14px}.tier-card h3{font-size:13px;margin:0 0 9px;letter-spacing:.04em}.tier-card:nth-child(1) h3{color:#80d9ff}.tier-card:nth-child(2) h3{color:#f4d35e}.tier-card:nth-child(3) h3{color:#c5a5ff}.tier-card:nth-child(4) h3{color:#6de0b7}.tier-card select{width:100%;min-height:48px;padding:10px;border:1px solid #354b60;border-radius:9px;background:#0c1727;color:#edf4fb;font:13px/1.4 system-ui;white-space:normal}.profile-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:16px 0}.profile-heading h3,.prototype-summary h3{margin:0;font-size:17px}.profile-heading p{margin:3px 0 0}.legend{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.legend span,.profile-card h4 span{font-size:10px;font-weight:750;padding:4px 7px;border-radius:7px;white-space:nowrap}.cardinal{background:#54283e;color:#ff9db5}.variable{background:#51401f;color:#f5d26c}.spared{background:#26364a;color:#a8bbd0}.territory-profile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.profile-card h4{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.profile-card p{margin:0;color:#c4d2e0;font-size:13px;line-height:1.55}.prototype-summary{margin-top:16px;background:#080f20}.prototype-summary p{color:#d7e3ef;line-height:1.7}@media(max-width:720px){.territory-switch{max-width:calc(100vw - 132px)}.territory-tab{min-width:62px;padding:9px 12px}#stage{height:80dvh!important;min-height:420px}.four-tier-grid,.territory-profile{grid-template-columns:1fr}.profile-heading{display:block}.legend{justify-content:flex-start;margin-top:9px}.clinical-workspace{padding:14px 10px 34px}}</style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}
 </script>
@@ -84,35 +84,34 @@ canvas{touch-action:pan-y pinch-zoom}
 <body>
 <header><button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="optionsDrawer" aria-label="Open navigation menu">☰</button><a class="brand" href="#" aria-label="NeuroAxis">NeuroAxis</a></header>
 <div class="layout">
-<main id="stage" aria-label="Interactive 3D neuroaxis model">
+<div class="territory-switch" role="tablist" aria-label="Cerebral arterial territory"><button type="button" class="territory-tab active" data-territory="aca" role="tab" aria-selected="true">ACA</button><button type="button" class="territory-tab" data-territory="mca" role="tab" aria-selected="false">MCA</button><button type="button" class="territory-tab" data-territory="pca" role="tab" aria-selected="false">PCA</button></div><main id="stage" aria-label="Interactive 3D neuroaxis model">
   <div id="loading"><div><strong>Loading anatomical model…</strong><span>Downloading the nervous-system GLB asset.</span></div></div>
   <div class="hint">Drag to rotate · Pinch to zoom · Tap any structure to highlight</div>
 </main>
 <section id="clinicalWorkspace" class="clinical-workspace section-anchor">
- <div class="clinical-title-row"><div><h2>Clinical localisation</h2><p class="clinical-subtitle">Scroll here to document findings by neurological domain.</p></div><span class="draft-state" id="draftState">Local draft</span></div>
- <div class="clinical-safety">Record observed findings first. This workspace does not generate or validate a diagnosis.</div>
- <div class="domain-tabs" id="clinicalDomains" role="group" aria-label="Seven clinical finding domains">
-  <button type="button" class="domain-tab" data-domain="hmf" aria-pressed="false">HMF</button>
-  <button type="button" class="domain-tab" data-domain="speech" aria-pressed="false">Speech</button>
-  <button type="button" class="domain-tab" data-domain="visual" aria-pressed="false">Visual</button>
-  <button type="button" class="domain-tab" data-domain="sensory" aria-pressed="false">Sensory</button>
-  <button type="button" class="domain-tab" data-domain="motor" aria-pressed="false">Motor</button>
-  <button type="button" class="domain-tab" data-domain="cn" aria-pressed="false">CN</button>
-  <button type="button" class="domain-tab" data-domain="ans" aria-pressed="false">ANS</button>
+ <div class="clinical-title-row"><div><h2 id="territoryHeading">ACA · Anterior cerebral artery</h2><p class="clinical-subtitle">Territory prototype · choose a territory above to update the profile.</p></div><span class="draft-state">Prototype</span></div>
+ <div class="four-tier-grid">
+  <article class="tier-card"><h3>1. Anatomical</h3><select aria-label="Anatomical level"><option>Left medial frontal and paracentral lobule (ACA territory)</option></select></article>
+  <article class="tier-card"><h3>2. Etiological (MISTIA)</h3><select aria-label="Etiological mechanism"><option>Structural: Large-artery atherosclerotic occlusion</option></select></article>
+  <article class="tier-card"><h3>3. Physiological</h3><select aria-label="Physiological process"><option>Acute ischemic infarction (cytotoxic edema and hypoperfusion)</option></select></article>
+  <article class="tier-card"><h3>4. Functional</h3><select aria-label="Functional outcome"><option>Contralateral leg UMN paresis, magnetic gait apraxia, abulia and urinary incontinence</option></select></article>
  </div>
- <details class="clinical-context">
-  <summary>Additional case context · time course and working localisation</summary>
-  <div class="context-tabs">
-   <button type="button" class="context-tab" data-domain="time">Time course</button>
-   <button type="button" class="context-tab" data-domain="diagnosis">Working localisation</button>
-  </div>
- </details>
- <div class="domain-content" id="domainContent" hidden>
-  <div class="domain-heading"><div><strong id="domainTitle">Select a domain</strong><span id="domainDescription">Choose one of the seven categories above.</span></div><span id="domainCount">0 / 3 entered</span></div>
-  <div id="clinicalFields" class="clinical-fields"></div>
-  <div class="clinical-actions"><button class="control" id="copyClinical">Copy case summary</button><button class="control" id="clearClinical">Clear draft</button></div>
-  <div class="clinical-footnote" id="clinicalFeedback">Stored locally in this browser only. Do not enter patient identifiers.</div>
+ <div class="profile-heading"><div><h3>11-domain Neuro-Axis profile</h3><p>Feature mapping for the selected arterial territory</p></div><div class="legend"><span class="cardinal">Cardinal</span><span class="variable">Deep / variable</span><span class="spared">Spared / none</span></div></div>
+ <div class="territory-profile" id="territoryProfile">
+  <article class="profile-card"><h4>1) Higher Mental Functions <span class="cardinal">Cardinal</span></h4><p>Abulia, apathy, akinetic mutism (bilateral), disinhibition, frontal release signs (grasp / snout), gait apraxia, alien hand syndrome.</p></article>
+  <article class="profile-card"><h4>2) Language <span class="variable">Variable</span></h4><p>Usually spared; transcortical motor aphasia (non-fluent, intact repetition) if dominant SMA / anterior cingulate involved.</p></article>
+  <article class="profile-card"><h4>3) Speech <span class="variable">Variable</span></h4><p>Reduced spontaneous initiation, hypophonia or mutism from frontal drive loss; classic dysarthria uncommon.</p></article>
+  <article class="profile-card"><h4>4) Cranial Nerves <span class="spared">Spared</span></h4><p>Usually spared; face lies on lateral convexity in MCA territory. Rare CN I anosmia if orbitofrontal branches involved.</p></article>
+  <article class="profile-card"><h4>5) Sensory <span class="cardinal">Cardinal</span></h4><p>Contralateral cortical sensory loss (discriminative touch, proprioception), predominantly in leg and foot.</p></article>
+  <article class="profile-card"><h4>6) Motor <span class="cardinal">Cardinal</span></h4><p>Contralateral UMN spastic weakness, leg greater than arm (face spared); paraparesis if bilateral ACA.</p></article>
+  <article class="profile-card"><h4>7) Brainstem <span class="spared">Spared</span></h4><p>None expected in a supratentorial anterior circulation lesion.</p></article>
+  <article class="profile-card"><h4>8) Cerebellar <span class="spared">Spared</span></h4><p>No primary cerebellar syndrome; frontal gait apraxia may mimic ataxia but is non-cerebellar.</p></article>
+  <article class="profile-card"><h4>9) ANS <span class="cardinal">Cardinal</span></h4><p>Urinary incontinence from loss of medial frontal micturition-centre inhibition.</p></article>
+  <article class="profile-card"><h4>10) PNS <span class="spared">Spared</span></h4><p>None expected in a pure CNS / UMN lesion.</p></article>
+  <article class="profile-card"><h4>11) Extrapyramidal <span class="variable">Variable</span></h4><p>Generally absent; recurrent artery of Heubner (caudate) involvement can cause psychomotor slowing.</p></article>
  </div>
+ <div class="prototype-summary"><h3>4-Tier Neurological Diagnosis Formulation</h3><p id="territorySummary"><b>Anatomical:</b> Left medial frontal and paracentral lobule (ACA territory). <b>Etiological:</b> Structural — large-artery atherosclerotic occlusion. <b>Physiological:</b> Acute ischemic infarction (cytotoxic edema and hypoperfusion). <b>Functional:</b> Contralateral leg UMN paresis, magnetic gait apraxia, abulia and urinary incontinence.</p></div>
+ <p class="clinical-footnote">ACA content transcribed from supplied screenshots. MCA and PCA detailed profiles await their reference content; no findings have been invented.</p>
 </section>
 <aside id="optionsDrawer" aria-label="Navigation and model options">
 <div class="drawer-head"><h1>NeuroAxis navigation</h1><button class="drawer-close" id="drawerClose" aria-label="Close menu">Close ×</button></div>
@@ -578,7 +577,7 @@ document.querySelector('#fadeOthers').addEventListener('click',()=>{if(selected)
 document.querySelector('#isolateSelected').addEventListener('click',()=>{if(!selected)return;structureMeshes.forEach(mesh=>{mesh.visible=mesh===selected;});document.querySelectorAll('[data-group]').forEach(button=>button.classList.toggle('active',structureMeshes.some(mesh=>mesh===selected&&mesh.userData.group===button.dataset.group)));document.querySelector('#isolateSelected').classList.add('active');});
 document.querySelector('#hideSelected').addEventListener('click',()=>{if(!selected)return;const hidden=selected;hidden.visible=false;select(null);document.querySelectorAll('[data-group]').forEach(button=>{const groupMeshes=structureMeshes.filter(mesh=>mesh.userData.group===button.dataset.group);button.classList.toggle('active',groupMeshes.some(mesh=>mesh.visible));});});
 document.querySelector('#clearSelection').addEventListener('click',()=>{structureMeshes.forEach(mesh=>mesh.visible=true);document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));select(null);selectedArea=null;areaInfo.innerHTML='<strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span>';atlasMeshes.forEach(mesh=>{mesh.material.color.setHex(0xc2d8e8);mesh.material.emissive.setHex(0x000000);mesh.material.emissiveIntensity=0;mesh.material.opacity=.42;mesh.material.transparent=true;mesh.material.depthWrite=false;});modelOpacity=1;document.querySelector('#opacity').value='100';document.querySelector('#opacityValue').textContent='100%';focusStructure(null);document.querySelector('#isolateSelected').classList.remove('active');document.querySelector('#fadeOthers').classList.remove('active');});
-const clinicalDomains={
+const territoryTabs=[...document.querySelectorAll('.territory-tab')];territoryTabs.forEach(tab=>tab.addEventListener('click',()=>{territoryTabs.forEach(item=>{const active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));});const territory=tab.dataset.territory;if(territory==='aca')return;document.querySelector('#territoryHeading').textContent=territory.toUpperCase()+' · '+(territory==='mca'?'Middle cerebral artery':'Posterior cerebral artery');document.querySelector('#territorySummary').textContent='Territory selector is active. Detailed four-tier formulation and 11-domain profile await the corresponding validated reference content.';document.querySelector('#territoryProfile').innerHTML='<article class="profile-card"><h4>'+territory.toUpperCase()+' profile pending</h4><p>ACA content is transcribed from the supplied screenshots. Add the MCA/PCA reference to populate this territory without guessing clinical findings.</p></article>';}));\nconst clinicalDomains={
  hmf:{title:'Higher mental functions',description:'Assess cognition, behaviour and cortical functions systematically.',fields:[
   ['Consciousness and attention','Alertness, orientation, attention, concentration and fluctuation.'],
   ['Memory and executive function','Registration, recall, recent and remote memory, planning, abstraction and judgement.'],
@@ -718,15 +717,15 @@ function animate(){requestAnimationFrame(animate);controls.update();renderer.ren
 animate();
 status.textContent='Renderer ready · waiting for anatomical asset';
 </script>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.112">V1.0.112</a>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.115">V1.0.115</a>
 <script>
 (()=>{
  const tag=document.getElementById('buildTag');
  if(!tag)return;
  if(new URLSearchParams(location.search).get('embed')==='1'){tag.hidden=true;return;}
- tag.textContent='V1.0.112';
+ tag.textContent='V1.0.115';
  tag.href='https://github.com/quare-albus/NeuroAxis/tree/main';
- tag.title='V1.0.112 · published build';
+ tag.title='V1.0.115 · published build';
 })();
 </script>
 </body>
