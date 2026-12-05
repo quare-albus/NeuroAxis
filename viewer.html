@@ -15,8 +15,8 @@ a{color:var(--cyan);text-decoration:none}.brand{font-weight:800;letter-spacing:.
 .menu-toggle{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:9999!important;width:52px;height:52px;display:grid;place-items:center;padding:0;font-size:25px;line-height:1;border-radius:15px;box-shadow:0 8px 28px #000b;background:#071522f7;border:2px solid #75eee1;color:#f2ffff;touch-action:manipulation;pointer-events:auto!important}
 body.embedded .menu-toggle{display:none!important}
 .brand{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;z-index:31}
-.layout{height:100dvh;width:100vw;display:block}
-#stage{position:relative;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#607b90 0,#40596f 52%,#2c4054 100%)}
+.layout{min-height:100dvh;width:100%;display:block}
+#stage{position:relative;width:100%;height:100dvh;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#607b90 0,#40596f 52%,#2c4054 100%)}
 canvas{display:block;width:100%;height:100%;touch-action:none}.hint{position:absolute;left:18px;bottom:16px;color:#a9bbcd;font-size:12px;background:#0b1626c9;padding:8px 11px;border:1px solid #ffffff16;border-radius:9px;pointer-events:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#b9c9d9;background:#0b1626;z-index:2}#loading.hidden{display:none}#loading strong{display:block;font-size:15px;margin-bottom:5px}
 aside{position:fixed;z-index:40;top:0;left:0;width:min(410px,94vw);height:100dvh;background:#101b2bf7;border-right:1px solid var(--line);padding:18px;overflow:auto;transform:translateX(-102%);transition:transform .24s ease;box-shadow:24px 0 70px #0006}
@@ -48,6 +48,21 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 .build-tag[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.build-tag{transition:none}}
 
+.clinical-workspace{width:min(1100px,100%);margin:0 auto;padding:clamp(18px,4vw,34px) clamp(14px,4vw,28px) 48px;border:0;border-top:1px solid #344d62;border-radius:0;background:linear-gradient(180deg,#14283a,#0d1826)}
+.clinical-workspace .clinical-title-row h2{font-size:18px;letter-spacing:.02em;text-transform:none;color:#edf4fb}
+.domain-tabs{display:flex;flex-wrap:nowrap;gap:8px;margin:16px 0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 1px 9px}
+.domain-tab{flex:1 0 112px;min-width:92px;min-height:48px;padding:10px 16px;font-size:13px;white-space:nowrap;border-radius:12px}
+.domain-content{padding:clamp(14px,3vw,24px);border-radius:14px;min-height:180px}
+.domain-heading strong{font-size:18px}.domain-heading span{font-size:13px}
+.clinical-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.clinical-field label{font-size:13px}.clinical-field textarea{min-height:110px;font-size:14px}
+.clinical-context{margin:12px 0;color:#b9c9d9;font-size:12px}
+.clinical-context summary{cursor:pointer;padding:8px 0}
+.context-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}
+.context-tab{border:1px solid #344a60;border-radius:9px;background:#17283a;color:#c4d4e2;padding:8px 12px;font:600 12px system-ui;cursor:pointer}
+.context-tab.active{border-color:#70dacc;background:#17424a;color:#c5fff5}
+.domain-content[hidden]{display:none}
+@media(max-width:720px){.clinical-workspace{padding:18px 12px 36px}.domain-tabs{margin-top:12px}.domain-tab{flex:0 0 auto;min-width:94px;min-height:46px}.domain-content{padding:12px}.clinical-fields{grid-template-columns:1fr}}
 .clinical-workspace{margin:18px 0 22px;padding:12px;border:1px solid #344d62;border-radius:14px;background:linear-gradient(150deg,#14283a,#101d2b)}
 .clinical-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.clinical-title-row h2{margin:4px 0 5px;font-size:13px}.clinical-subtitle{margin:0 0 10px;font-size:12px}.draft-state{flex:none;border:1px solid #426a68;border-radius:999px;padding:4px 8px;font-size:10px;color:#9ce2d5}
 .clinical-safety{padding:8px 9px;margin:5px 0 10px;border-left:3px solid #d6ae67;background:#342b1e66;color:#e8d2a6;font-size:11px;border-radius:5px}
@@ -67,31 +82,38 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
   <div id="loading"><div><strong>Loading anatomical model…</strong><span>Downloading the nervous-system GLB asset.</span></div></div>
   <div class="hint">Drag to rotate · Pinch to zoom · Tap any structure to highlight</div>
 </main>
-<aside id="optionsDrawer" aria-label="Navigation and model options">
-<div class="drawer-head"><h1>NeuroAxis navigation</h1><button class="drawer-close" id="drawerClose" aria-label="Close menu">Close ×</button></div>
-<nav class="drawer-nav" aria-label="Jump to viewer options"><a href="#clinicalWorkspace">Clinical profile</a><a href="#anatomyOptions">Anatomy</a><a href="#areaExplorer">Brodmann areas</a><a href="#selectionInfo">Selection</a><a href="#displayOptions">Display</a><a href="#projectRoadmap">Roadmap</a><a href="#projectCredits">Credits</a></nav>
-<p>Choose a workspace. The 3D model stays on this screen.</p>
-<div class="note">This is a reference model for software testing, not yet an anatomy-verified teaching model. Small brainstem nuclei, meninges and some fine structures are absent. Tracts are not yet mapped.</div>
 <section id="clinicalWorkspace" class="clinical-workspace section-anchor">
- <div class="clinical-title-row"><div><h2>Clinical localisation</h2><p class="clinical-subtitle">Build a structured neurological profile alongside the 3D anatomy.</p></div><span class="draft-state" id="draftState">Local draft</span></div>
+ <div class="clinical-title-row"><div><h2>Clinical localisation</h2><p class="clinical-subtitle">Scroll here to document findings by neurological domain.</p></div><span class="draft-state" id="draftState">Local draft</span></div>
  <div class="clinical-safety">Record observed findings first. This workspace does not generate or validate a diagnosis.</div>
- <div class="domain-tabs" id="clinicalDomains" role="group" aria-label="Clinical finding domains">
-  <button type="button" class="domain-tab active" data-domain="time" aria-pressed="true">Time</button>
+ <div class="domain-tabs" id="clinicalDomains" role="group" aria-label="Seven clinical finding domains">
+  <button type="button" class="domain-tab" data-domain="hmf" aria-pressed="false">HMF</button>
   <button type="button" class="domain-tab" data-domain="speech" aria-pressed="false">Speech</button>
   <button type="button" class="domain-tab" data-domain="visual" aria-pressed="false">Visual</button>
   <button type="button" class="domain-tab" data-domain="sensory" aria-pressed="false">Sensory</button>
   <button type="button" class="domain-tab" data-domain="motor" aria-pressed="false">Motor</button>
   <button type="button" class="domain-tab" data-domain="cn" aria-pressed="false">CN</button>
   <button type="button" class="domain-tab" data-domain="ans" aria-pressed="false">ANS</button>
-  <button type="button" class="domain-tab" data-domain="diagnosis" aria-pressed="false">Diagnosis</button>
  </div>
- <div class="domain-content">
-  <div class="domain-heading"><div><strong id="domainTitle">Time course</strong><span id="domainDescription">Establish onset, duration and evolution before localising.</span></div><span id="domainCount">0 / 3</span></div>
+ <details class="clinical-context">
+  <summary>Additional case context · time course and working localisation</summary>
+  <div class="context-tabs">
+   <button type="button" class="context-tab" data-domain="time">Time course</button>
+   <button type="button" class="context-tab" data-domain="diagnosis">Working localisation</button>
+  </div>
+ </details>
+ <div class="domain-content" id="domainContent" hidden>
+  <div class="domain-heading"><div><strong id="domainTitle">Select a domain</strong><span id="domainDescription">Choose one of the seven categories above.</span></div><span id="domainCount">0 / 3 entered</span></div>
   <div id="clinicalFields" class="clinical-fields"></div>
   <div class="clinical-actions"><button class="control" id="copyClinical">Copy case summary</button><button class="control" id="clearClinical">Clear draft</button></div>
   <div class="clinical-footnote" id="clinicalFeedback">Stored locally in this browser only. Do not enter patient identifiers.</div>
  </div>
 </section>
+<aside id="optionsDrawer" aria-label="Navigation and model options">
+<div class="drawer-head"><h1>NeuroAxis navigation</h1><button class="drawer-close" id="drawerClose" aria-label="Close menu">Close ×</button></div>
+<nav class="drawer-nav" aria-label="Jump to viewer options"><a href="#clinicalWorkspace">Clinical profile</a><a href="#anatomyOptions">Anatomy</a><a href="#areaExplorer">Brodmann areas</a><a href="#selectionInfo">Selection</a><a href="#displayOptions">Display</a><a href="#projectRoadmap">Roadmap</a><a href="#projectCredits">Credits</a></nav>
+<p>Choose a workspace. The 3D model stays on this screen.</p>
+<div class="note">This is a reference model for software testing, not yet an anatomy-verified teaching model. Small brainstem nuclei, meninges and some fine structures are absent. Tracts are not yet mapped.</div>
+
 <h2 id="anatomyOptions" class="section-anchor">Visible structures</h2>
 <div class="controls" id="structureControls">
 <button class="control active" data-group="brain">Brain</button>
@@ -551,6 +573,11 @@ document.querySelector('#isolateSelected').addEventListener('click',()=>{if(!sel
 document.querySelector('#hideSelected').addEventListener('click',()=>{if(!selected)return;const hidden=selected;hidden.visible=false;select(null);document.querySelectorAll('[data-group]').forEach(button=>{const groupMeshes=structureMeshes.filter(mesh=>mesh.userData.group===button.dataset.group);button.classList.toggle('active',groupMeshes.some(mesh=>mesh.visible));});});
 document.querySelector('#clearSelection').addEventListener('click',()=>{structureMeshes.forEach(mesh=>mesh.visible=true);document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));select(null);selectedArea=null;areaInfo.innerHTML='<strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span>';atlasMeshes.forEach(mesh=>{mesh.material.color.setHex(0xc2d8e8);mesh.material.emissive.setHex(0x000000);mesh.material.emissiveIntensity=0;mesh.material.opacity=.42;mesh.material.transparent=true;mesh.material.depthWrite=false;});modelOpacity=1;document.querySelector('#opacity').value='100';document.querySelector('#opacityValue').textContent='100%';focusStructure(null);document.querySelector('#isolateSelected').classList.remove('active');document.querySelector('#fadeOthers').classList.remove('active');});
 const clinicalDomains={
+ hmf:{title:'Higher mental functions',description:'Assess cognition, behaviour and cortical functions systematically.',fields:[
+  ['Consciousness and attention','Alertness, orientation, attention, concentration and fluctuation.'],
+  ['Memory and executive function','Registration, recall, recent and remote memory, planning, abstraction and judgement.'],
+  ['Cortical functions and behaviour','Neglect, apraxia, agnosia, calculation, visuospatial function, behaviour and affect.']
+ ]},
  time:{title:'Time course',description:'Establish onset, duration and evolution before localising.',fields:[
   ['Onset / last known well','When was the patient last known well? Record exact onset if known.'],
   ['Evolution','Sudden, stepwise, progressive, relapsing, fluctuating or static?'],
@@ -600,6 +627,7 @@ const clinicalFields=document.querySelector('#clinicalFields');
 const domainTitle=document.querySelector('#domainTitle');
 const domainDescription=document.querySelector('#domainDescription');
 const domainCount=document.querySelector('#domainCount');
+const domainContent=document.querySelector('#domainContent');
 const clinicalFeedback=document.querySelector('#clinicalFeedback');
 const draftState=document.querySelector('#draftState');
 function domainValues(key){return clinicalDraft[key]||{};}
@@ -620,14 +648,15 @@ function updateDomainCount(){
 }
 function renderClinicalDomain(key){
  activeClinicalDomain=key;
+ domainContent.hidden=false;
  const config=clinicalDomains[key];
  domainTitle.textContent=config.title;
  domainDescription.textContent=config.description;
  clinicalFields.replaceChildren();
- document.querySelectorAll('.domain-tab').forEach(button=>{
+ document.querySelectorAll('.domain-tab,.context-tab').forEach(button=>{
   const active=button.dataset.domain===key;
   button.classList.toggle('active',active);
-  button.setAttribute('aria-pressed',String(active));
+  if(button.hasAttribute('aria-pressed'))button.setAttribute('aria-pressed',String(active));
  });
  config.fields.forEach((field,index)=>{
   const wrapper=document.createElement('div');wrapper.className='clinical-field';
@@ -646,7 +675,7 @@ function renderClinicalDomain(key){
  });
  updateDomainCount();
 }
-document.querySelectorAll('.domain-tab').forEach(button=>button.addEventListener('click',()=>renderClinicalDomain(button.dataset.domain)));
+document.querySelectorAll('.domain-tab,.context-tab').forEach(button=>button.addEventListener('click',()=>renderClinicalDomain(button.dataset.domain)));
 document.querySelector('#clearClinical').addEventListener('click',()=>{
  clinicalDraft={};
  try{localStorage.removeItem(clinicalDraftKey);}catch(error){}
@@ -669,7 +698,6 @@ document.querySelector('#copyClinical').addEventListener('click',async()=>{
   clinicalFeedback.textContent='Clipboard access unavailable. Select and copy the entered fields manually.';
  }
 });
-renderClinicalDomain('time');
 if(Object.values(clinicalDraft).some(values=>Object.values(values||{}).some(value=>String(value||'').trim()))){draftState.textContent='Saved locally';clinicalFeedback.textContent='Previous draft restored from this browser · local to this device.';}
 
 function resize(){
@@ -684,15 +712,15 @@ function animate(){requestAnimationFrame(animate);controls.update();renderer.ren
 animate();
 status.textContent='Renderer ready · waiting for anatomical asset';
 </script>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.103">V1.0.103</a>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/main" target="_blank" rel="noopener noreferrer" aria-label="NeuroAxis version V1.0.109">V1.0.109</a>
 <script>
 (()=>{
  const tag=document.getElementById('buildTag');
  if(!tag)return;
  if(new URLSearchParams(location.search).get('embed')==='1'){tag.hidden=true;return;}
- tag.textContent='V1.0.103';
+ tag.textContent='V1.0.109';
  tag.href='https://github.com/quare-albus/NeuroAxis/tree/main';
- tag.title='V1.0.103 · published build';
+ tag.title='V1.0.109 · published build';
 })();
 </script>
 </body>
