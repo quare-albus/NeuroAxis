@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>3D Neuroaxis Viewer · NeuroAxis</title>
+<style>
+:root{color-scheme:dark;--bg:#09111e;--panel:#111d2e;--line:#2b3e55;--muted:#9aabc0;--text:#edf4fb;--cyan:#63d7d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:fixed;z-index:30;top:12px;left:14px;right:14px;height:48px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+a{color:var(--cyan);text-decoration:none}.brand{font-weight:800;letter-spacing:.04em;background:#0b1626d9;border:1px solid #ffffff22;border-radius:11px;padding:9px 12px;pointer-events:auto;backdrop-filter:blur(12px)}
+.menu-toggle,.drawer-close{pointer-events:auto;border:1px solid #496078;background:#0b1626e8;color:#eaf4ff;border-radius:11px;padding:10px 14px;font:650 13px system-ui;cursor:pointer;backdrop-filter:blur(12px)}
+.menu-toggle:hover,.drawer-close:hover{border-color:var(--cyan);color:var(--cyan)}
+.menu-toggle{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:9999!important;width:52px;height:52px;display:grid;place-items:center;padding:0;font-size:25px;line-height:1;border-radius:15px;box-shadow:0 8px 28px #000b;background:#071522f7;border:2px solid #75eee1;color:#f2ffff;touch-action:manipulation;pointer-events:auto!important}
+body.embedded .menu-toggle{display:none!important}
+.brand{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:12px;z-index:31}
+.layout{height:100dvh;width:100vw;display:block}
+#stage{position:relative;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#607b90 0,#40596f 52%,#2c4054 100%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}.hint{position:absolute;left:18px;bottom:16px;color:#a9bbcd;font-size:12px;background:#0b1626c9;padding:8px 11px;border:1px solid #ffffff16;border-radius:9px;pointer-events:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#b9c9d9;background:#0b1626;z-index:2}#loading.hidden{display:none}#loading strong{display:block;font-size:15px;margin-bottom:5px}
+aside{position:fixed;z-index:40;top:0;left:0;width:min(410px,94vw);height:100dvh;background:#101b2bf7;border-right:1px solid var(--line);padding:18px;overflow:auto;transform:translateX(-102%);transition:transform .24s ease;box-shadow:24px 0 70px #0006}
+body.menu-open aside{transform:translateX(0)}
+body.menu-open::after{content:'';position:fixed;inset:0;z-index:35;background:#02071188;backdrop-filter:blur(2px)}
+.drawer-nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid #ffffff18}
+.drawer-nav a{font-size:11px;color:#c5d7e8;border:1px solid #344a63;border-radius:999px;padding:6px 9px;background:#17263a}
+.drawer-nav a:hover{border-color:var(--cyan);color:var(--cyan)}
+.roadmap-list{display:grid;gap:8px;margin:8px 0 14px}
+.roadmap-item{padding:9px 10px;background:#0c1727;border:1px solid #2b3e55;border-radius:8px}
+.roadmap-item strong{display:block;font-size:12px;color:#e8f2fb}
+.roadmap-item span{font-size:11px;color:#9aabc0}
+.status-done{color:#8de2c4!important}.status-progress{color:#f0ce8a!important}.status-next{color:#9aabc0!important}
+.section-anchor{scroll-margin-top:12px}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #ffffff18}
+h1{font-size:17px;margin:0}h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#9aabc0;margin:20px 0 10px}
+p{color:var(--muted);font-size:13px}.note{padding:10px;border:1px solid #715e39;background:#342a1738;border-radius:9px;color:#e6c98f;font-size:12px;margin:12px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.control{background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:9px 10px;text-align:left;font:inherit;cursor:pointer}.control.active{border-color:var(--cyan);background:#16343a;color:#a9f3e9}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;color:#c6d4e2;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;border:1px solid var(--line);background:#0c1727;border-radius:10px;min-height:72px}.selected strong{display:block;margin-bottom:4px}.selected span{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1;text-align:center}
+#status{font-size:11px;color:#9aabc0;margin-top:12px;overflow-wrap:anywhere}.credit{font-size:11px;color:#8ea2b8;border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+@media(max-width:720px){.hint{left:10px;bottom:10px;font-size:11px}aside{padding:14px}.note{margin:8px 0}h2{margin:15px 0 8px}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+
+.build-tag{position:fixed;right:14px;bottom:14px;z-index:100;display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #3b526c;border-radius:999px;background:#0b1626ed;color:#c9d9e9;font:600 11px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.04em;box-shadow:0 8px 28px #0007;backdrop-filter:blur(12px);text-decoration:none;transition:border-color .2s,color .2s}
+.build-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:#63d7d0;box-shadow:0 0 10px #63d7d0aa}
+.build-tag:hover{border-color:#63d7d0;color:#63d7d0}
+.build-tag[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.build-tag{transition:none}}
+
+.clinical-workspace{margin:18px 0 22px;padding:12px;border:1px solid #344d62;border-radius:14px;background:linear-gradient(150deg,#14283a,#101d2b)}
+.clinical-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.clinical-title-row h2{margin:4px 0 5px;font-size:13px}.clinical-subtitle{margin:0 0 10px;font-size:12px}.draft-state{flex:none;border:1px solid #426a68;border-radius:999px;padding:4px 8px;font-size:10px;color:#9ce2d5}
+.clinical-safety{padding:8px 9px;margin:5px 0 10px;border-left:3px solid #d6ae67;background:#342b1e66;color:#e8d2a6;font-size:11px;border-radius:5px}
+.domain-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}.domain-tab{min-height:36px;border:1px solid #344a60;border-radius:8px;background:#17283a;color:#c4d4e2;font:600 11px system-ui;cursor:pointer}.domain-tab.active{background:#17424a;border-color:#70dacc;color:#c5fff5;box-shadow:inset 0 0 0 1px #70dacc44}
+.domain-content{padding:11px;background:#0c1827;border:1px solid #293d52;border-radius:10px}.domain-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.domain-heading strong{display:block;font-size:13px}.domain-heading span{display:block;font-size:11px;color:#a4b5c7;margin-top:2px}.domain-heading #domainCount{flex:none;font-variant-numeric:tabular-nums;color:#8bdccd}
+.clinical-fields{display:grid;gap:10px}.clinical-field label{display:block;color:#dce8f4;font-size:11px;font-weight:650;margin-bottom:5px}.clinical-field textarea{display:block;width:100%;min-height:66px;resize:vertical;padding:9px 10px;border:1px solid #354b60;border-radius:8px;background:#142438;color:#f0f6fb;font:12px/1.45 system-ui;outline:none}.clinical-field textarea:focus{border-color:#69d7ca;box-shadow:0 0 0 2px #69d7ca22}.clinical-field textarea::placeholder{color:#8195a9}.clinical-actions{display:flex;gap:7px;margin-top:10px}.clinical-actions .control{flex:1;text-align:center;font-size:11px}.clinical-footnote{min-height:16px;margin-top:8px;color:#8fa4b8;font-size:10px}
+@media(max-width:720px){.clinical-workspace{padding:10px}.domain-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.domain-content{padding:9px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header><button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="optionsDrawer" aria-label="Open navigation menu">☰</button><a class="brand" href="#" aria-label="NeuroAxis">NeuroAxis</a></header>
+<div class="layout">
+<main id="stage" aria-label="Interactive 3D neuroaxis model">
+  <div id="loading"><div><strong>Loading anatomical model…</strong><span>Downloading the nervous-system GLB asset.</span></div></div>
+  <div class="hint">Drag to rotate · Pinch to zoom · Tap any structure to highlight</div>
+</main>
+<aside id="optionsDrawer" aria-label="Navigation and model options">
+<div class="drawer-head"><h1>NeuroAxis navigation</h1><button class="drawer-close" id="drawerClose" aria-label="Close menu">Close ×</button></div>
+<nav class="drawer-nav" aria-label="Jump to viewer options"><a href="#clinicalWorkspace">Clinical profile</a><a href="#anatomyOptions">Anatomy</a><a href="#areaExplorer">Brodmann areas</a><a href="#selectionInfo">Selection</a><a href="#displayOptions">Display</a><a href="#projectRoadmap">Roadmap</a><a href="#projectCredits">Credits</a></nav>
+<p>Choose a workspace. The 3D model stays on this screen.</p>
+<div class="note">This is a reference model for software testing, not yet an anatomy-verified teaching model. Small brainstem nuclei, meninges and some fine structures are absent. Tracts are not yet mapped.</div>
+<section id="clinicalWorkspace" class="clinical-workspace section-anchor">
+ <div class="clinical-title-row"><div><h2>Clinical localisation</h2><p class="clinical-subtitle">Build a structured neurological profile alongside the 3D anatomy.</p></div><span class="draft-state" id="draftState">Local draft</span></div>
+ <div class="clinical-safety">Record observed findings first. This workspace does not generate or validate a diagnosis.</div>
+ <div class="domain-tabs" id="clinicalDomains" role="group" aria-label="Clinical finding domains">
+  <button type="button" class="domain-tab active" data-domain="time" aria-pressed="true">Time</button>
+  <button type="button" class="domain-tab" data-domain="speech" aria-pressed="false">Speech</button>
+  <button type="button" class="domain-tab" data-domain="visual" aria-pressed="false">Visual</button>
+  <button type="button" class="domain-tab" data-domain="sensory" aria-pressed="false">Sensory</button>
+  <button type="button" class="domain-tab" data-domain="motor" aria-pressed="false">Motor</button>
+  <button type="button" class="domain-tab" data-domain="cn" aria-pressed="false">CN</button>
+  <button type="button" class="domain-tab" data-domain="ans" aria-pressed="false">ANS</button>
+  <button type="button" class="domain-tab" data-domain="diagnosis" aria-pressed="false">Diagnosis</button>
+ </div>
+ <div class="domain-content">
+  <div class="domain-heading"><div><strong id="domainTitle">Time course</strong><span id="domainDescription">Establish onset, duration and evolution before localising.</span></div><span id="domainCount">0 / 3</span></div>
+  <div id="clinicalFields" class="clinical-fields"></div>
+  <div class="clinical-actions"><button class="control" id="copyClinical">Copy case summary</button><button class="control" id="clearClinical">Clear draft</button></div>
+  <div class="clinical-footnote" id="clinicalFeedback">Stored locally in this browser only. Do not enter patient identifiers.</div>
+ </div>
+</section>
+<h2 id="anatomyOptions" class="section-anchor">Visible structures</h2>
+<div class="controls" id="structureControls">
+<button class="control active" data-group="brain">Brain</button>
+<button class="control active" data-group="brainstem">Brainstem</button>
+<button class="control active" data-group="cerebellum">Cerebellum</button>
+<button class="control active" data-group="deep">Deep structures</button>
+<button class="control active" data-group="cranial">Cranial nerves</button>
+<button class="control active" data-group="cord">Spinal cord</button>
+<button class="control active" data-group="roots">Spinal roots</button>
+<button class="control active" data-group="peripheral">Peripheral nerves</button>
+</div>
+<h2 id="areaExplorer" class="section-anchor">Brodmann area explorer</h2>
+<p>Choose a cortical area and hemisphere to highlight its S900 surface parcel in 3D. Left and right hemispheres can be selected independently.</p>
+<input id="areaSearch" type="search" placeholder="Search area (e.g. BA 4, motor)" aria-label="Search Brodmann areas" style="width:100%;padding:10px;border-radius:8px;border:1px solid #344a63;background:#0c1727;color:#edf4fb">
+<div class="row"><label for="areaHemisphere">Hemisphere</label><select id="areaHemisphere" style="background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:7px"><option value="left">Left</option><option value="right">Right</option><option value="both">Both</option></select></div><div class="actions"><button class="control" id="atlasMode" disabled>3D cortical atlas unavailable</button></div><div id="atlasStatus" style="font-size:11px;color:#9aabc0;margin:6px 0">Loading S900 cortical surface parcels…</div>
+<div id="areaList" class="controls" style="grid-template-columns:1fr 1fr;max-height:190px;overflow:auto;margin-top:8px"></div>
+<div class="selected" id="areaInfo" style="margin-top:9px"><strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span></div>
+<div class="note">Atlas note: Brodmann labels are an atlas-based approximation, not exact individual boundaries. Interpret functional associations alongside standard neuroanatomy references.</div>
+<h2 id="selectionInfo" class="section-anchor">Selected structure</h2>
+<div class="selected" id="selected"><strong>Neuroaxis</strong><span>Select a visible structure in the 3D view.</span></div>
+<div class="actions"><button class="control" id="fadeOthers">Fade others</button><button class="control" id="isolateSelected">Isolate</button></div>
+<div class="actions"><button class="control" id="hideSelected">Hide selected</button><button class="control" id="clearSelection">Restore all</button></div>
+<h2 id="displayOptions" class="section-anchor">Display</h2>
+<div class="row"><label for="opacity">Model opacity</label><span id="opacityValue">100%</span></div>
+<input id="opacity" type="range" min="20" max="100" value="100">
+<div class="actions"><button class="control" id="reset">Reset view</button><button class="control" id="showAll">Show all</button></div>
+<div id="status">Initialising renderer…</div>
+<h2 id="projectRoadmap" class="section-anchor">V1 roadmap</h2>
+<p>Current implementation and what is still ahead. Roadmap items are shown here so you do not have to leave the viewer.</p>
+<div class="roadmap-list">
+ <div class="roadmap-item"><strong>M0 · Project foundation</strong><span class="status-done">Core repository and Three.js scaffold in place</span></div>
+ <div class="roadmap-item"><strong>M1 · 3D neuroaxis viewer</strong><span class="status-progress">Viewer, camera controls, mesh selection and visibility controls implemented; live device QA pending</span></div>
+ <div class="roadmap-item"><strong>M1.4 · Brodmann explorer</strong><span class="status-progress">S900 atlas integration implemented; orientation and expert validation pending</span></div>
+ <div class="roadmap-item"><strong>M2 · Selectable anatomy and layers</strong><span class="status-next">Stable anatomical IDs, isolate action and finer independent structures</span></div>
+ <div class="roadmap-item"><strong>M3 · Major neural tracts</strong><span class="status-next">Corticospinal, dorsal column–medial lemniscus, spinothalamic and spinocerebellar pathways</span></div>
+ <div class="roadmap-item"><strong>M4 · Cross-sectional anatomy</strong><span class="status-next">Linked spinal cord and brainstem sections</span></div>
+ <div class="roadmap-item"><strong>M5 · Functional learning and localisation</strong><span class="status-next">Structure function, lesion site and expected findings</span></div>
+ <div class="roadmap-item"><strong>M6 · Normal gait preview</strong><span class="status-next">Rigged gait animation and gait-cycle controls</span></div>
+ <div class="roadmap-item"><strong>M7 · V1 validation and release</strong><span class="status-next">Expert review, mobile/desktop testing, performance and release checks</span></div>
+</div>
+<div class="credit" id="projectCredits">
+<strong>Model attribution</strong><br>
+Z-Anatomy — The libre 3D atlas of anatomy — CC BY-SA 4.0<br>
+BodyParts3D — The Database Center for Life Science — CC BY-SA 2.1 Japan<br>
+Web-ready GLB adaptation by Astronaut Health Intelligence Platform, distributed under CC BY-SA 4.0.<br>
+Sources and full licence records are documented in the repository handover and asset review.
+</div>
+</aside>
+</div>
+<script>
+if(new URLSearchParams(location.search).has('embed')){
+ document.body.classList.add('embedded');
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin)return;
+  if(event.data?.type==='neuroaxis:expand')document.body.classList.add('expanded');
+  if(event.data?.type==='neuroaxis:collapse')document.body.classList.remove('expanded');
+ });
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const stage=document.querySelector('#stage');
+const loading=document.querySelector('#loading');
+const status=document.querySelector('#status');
+const selectedPanel=document.querySelector('#selected');
+const menuToggle=document.querySelector('#menuToggle');
+const drawerClose=document.querySelector('#drawerClose');
+function setMenuOpen(open){
+ document.body.classList.toggle('menu-open',open);
+ menuToggle.setAttribute('aria-expanded',String(open));
+ if(new URLSearchParams(location.search).get('embed')==='1'&&window.parent!==window)window.parent.postMessage({type:'neuroaxis:menu-state',open},location.origin);
+}
+menuToggle.addEventListener('click',()=>setMenuOpen(!document.body.classList.contains('menu-open')));
+window.addEventListener('message',event=>{if(event.origin!==location.origin)return;if(event.data?.type==='neuroaxis:menu')setMenuOpen(Boolean(event.data.open));});
+drawerClose.addEventListener('click',()=>setMenuOpen(false));
+document.querySelectorAll('.drawer-nav a').forEach(link=>link.addEventListener('click',()=>{const target=document.querySelector(link.getAttribute('href'));if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}));
+window.addEventListener('pointerdown',event=>{if(document.body.classList.contains('menu-open')&&!document.querySelector('#optionsDrawer').contains(event.target)&&event.target!==menuToggle)setMenuOpen(false);});
+window.addEventListener('keydown',event=>{if(event.key==='Escape')setMenuOpen(false);});
+
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x26394b,12,30);
+const camera=new THREE.PerspectiveCamera(35,1,.01,100);
+camera.position.set(0,1.02,3.1);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+renderer.setSize(stage.clientWidth,stage.clientHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+stage.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.075;
+controls.target.set(0,1.0,0);
+controls.minDistance=.25;
+controls.maxDistance=6;
+scene.add(new THREE.HemisphereLight(0xd9ecff,0x253248,2.1));
+const key=new THREE.DirectionalLight(0xffffff,2.8);key.position.set(2,3,4);scene.add(key);
+const fill=new THREE.DirectionalLight(0xd6eaff,1.6);fill.position.set(-2,1,3);scene.add(fill);
+const rim=new THREE.DirectionalLight(0x75e8e0,1.5);rim.position.set(-3,1,-3);scene.add(rim);
+
+const modelRoot=new THREE.Group();
+scene.add(modelRoot);
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const clickable=[];
+const structureMeshes=[];
+const atlasRoot=new THREE.Group();
+scene.add(atlasRoot);
+const atlasMeshes=[];
+let atlasBounds=null;
+let atlasMode=false;
+let atlasLoaded=false;
+let selected=null;
+let modelBounds=null;
+let modelOpacity=1;
+
+
+const palette={
+ brain:0xe8c5b2,brainstem:0xf0b86f,cerebellum:0xcab5ec,
+ deep:0xf1d38c,cranial:0x4fd8d0,cord:0x8fc7ff,
+ roots:0x78d9b7,peripheral:0xe4a7d5,other:0xd2e0ec
+};
+const groupById=id=>{
+ if(id==='brain')return 'brain';
+ if(id==='brainstem')return 'brainstem';
+ if(id==='cerebellum')return 'cerebellum';
+ if(id==='cerebrum-deep-structures')return 'deep';
+ if(id.startsWith('cranial-nerves'))return 'cranial';
+ if(id==='spinal-cord')return 'cord';
+ if(id.startsWith('spinal-nerve-roots'))return 'roots';
+ if(id.startsWith('nerves-')||id.startsWith('intercostal-')||id.startsWith('sympathetic-'))return 'peripheral';
+ return 'other';
+};
+const displayNames={
+ brain:'Brain (cerebral hemispheres)',
+ brainstem:'Brainstem',
+ cerebellum:'Cerebellum',
+ 'cerebrum-deep-structures':'Deep structures of cerebrum',
+ 'cranial-nerves-left':'Left cranial nerves',
+ 'cranial-nerves-right':'Right cranial nerves',
+ 'spinal-cord':'Spinal cord',
+ 'spinal-nerve-roots-left':'Left spinal nerve roots and ganglia',
+ 'spinal-nerve-roots-right':'Right spinal nerve roots and ganglia',
+ 'nerves-of-left-lower-limb':'Nerves of left lower limb',
+ 'nerves-of-right-lower-limb':'Nerves of right lower limb',
+ 'nerves-of-left-upper-limb':'Nerves of left upper limb',
+ 'nerves-of-right-upper-limb':'Nerves of right upper limb',
+ 'intercostal-nerves-left':'Left intercostal nerves',
+ 'intercostal-nerves-right':'Right intercostal nerves',
+ 'sympathetic-trunk-left':'Left sympathetic trunk',
+ 'sympathetic-trunk-right':'Right sympathetic trunk'
+};
+function describe(id){
+ const group=groupById(id);
+ const descriptions={
+  brain:'Cerebral surface structures grouped into one selectable mesh for this asset build.',
+  brainstem:'Includes midbrain, pons, medulla and selected surface landmarks. Fine nuclei are not included.',
+  cerebellum:'Cerebellar lobules and vermis grouped into one selectable mesh.',
+  deep:'Includes thalamus, basal nuclei, corpus callosum and related deep structures.',
+  cranial:'Cranial nerves are grouped by side; individual nerves are not independently selectable in this export.',
+  cord:'Spinal cord and cauda equina are represented in this grouped mesh. Internal grey and white matter detail is limited.',
+  roots:'Spinal nerve roots and ganglia grouped by side.',
+  peripheral:'Peripheral nerve groups from the source export; these are not a complete peripheral nerve atlas.'
+ };
+ return descriptions[group]||'Anatomical mesh from the source GLB. Review against standard references before using as teaching content.';
+}
+function makeMaterial(group){
+ return new THREE.MeshStandardMaterial({color:palette[group]||palette.other,roughness:.72,metalness:0,side:THREE.DoubleSide});
+}
+function focusStructure(mesh){
+ structureMeshes.forEach(item=>{
+  const active=!mesh||item===mesh;
+  const baseColor=new THREE.Color(palette[item.userData.group]||palette.other);
+  item.material.transparent=false;
+  item.material.opacity=1;
+  item.material.depthWrite=true;
+  if(active&&mesh){
+   item.material.color.copy(baseColor).lerp(new THREE.Color(0xffffff),.16);
+   item.material.emissive.copy(baseColor);
+   item.material.emissiveIntensity=.12;
+  }else if(!mesh){
+   item.material.color.copy(baseColor);
+   item.material.emissive.setHex(0x000000);
+   item.material.emissiveIntensity=0;
+  }else{
+   item.material.color.copy(baseColor).multiplyScalar(.34);
+   item.material.emissive.setHex(0x000000);
+   item.material.emissiveIntensity=0;
+  }
+ });
+}
+function select(mesh){
+ selected=mesh;
+ focusStructure(mesh);
+ if(!mesh){selectedPanel.innerHTML='<strong>Neuroaxis</strong><span>Select a structure to illuminate it; all other anatomy remains visible but translucent.</span>';return;}
+ const id=mesh.userData.structureId;
+ selectedPanel.innerHTML='<strong></strong><span></span>';
+ selectedPanel.querySelector('strong').textContent=displayNames[id]||mesh.name||id;
+ selectedPanel.querySelector('span').textContent=describe(id);
+}
+function frameModel(box){
+ const size=box.getSize(new THREE.Vector3());
+ const center=box.getCenter(new THREE.Vector3());
+ const maxDim=Math.max(size.x,size.y,size.z);
+ const distance=(maxDim/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*1.28;
+ controls.target.copy(center);
+ camera.position.set(center.x,center.y,center.z+distance);
+ camera.near=Math.max(.001,maxDim/1000);
+ camera.far=Math.max(100,maxDim*20);
+ camera.updateProjectionMatrix();
+ controls.minDistance=Math.max(.05,maxDim*.08);
+ controls.maxDistance=maxDim*8;
+ controls.update();
+}
+function setError(message){
+ loading.classList.remove('hidden');
+ loading.innerHTML='<div><strong>Could not load the anatomical model</strong><span>'+message+'</span><p>Check the connection and reload. No schematic anatomy will be substituted.</p></div>';
+ status.textContent='Model loading failed';
+}
+const assetUrl='https://cdn.jsdelivr.net/gh/lucaspalharesbarbosa/astronaut-health-intelligence-platform@53b679287cc618724a175063cb7e8ed0c9587f4d/frontend/web/public/anatomy/nervous.glb';
+const loader=new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load(assetUrl,gltf=>{
+ const model=gltf.scene;
+ model.traverse(object=>{
+  if(!object.isMesh)return;
+  const id=object.name||'unlabelled-structure';
+  const group=groupById(id);
+  object.userData.structureId=id;
+  object.userData.group=group;
+  object.material=makeMaterial(group);
+  object.userData.baseColor=palette[group]||palette.other;
+  object.castShadow=false;
+  object.receiveShadow=false;
+  clickable.push(object);
+  structureMeshes.push(object);
+ });
+ // Selection is rendered on the original mesh material. Do not clone/scale
+ // branching meshes: their local origins can create detached outline artefacts.
+ modelRoot.add(model);
+ modelBounds=new THREE.Box3().setFromObject(modelRoot);
+ frameModel(modelBounds);
+ loading.classList.add('hidden');
+ status.textContent='Real GLB loaded · '+structureMeshes.length+' selectable mesh groups · source asset 694.6 KB';
+},event=>{
+ if(event.total>0)status.textContent='Loading model… '+Math.round(event.loaded/event.total*100)+'%';
+},error=>{
+ console.error('NeuroAxis model load failed',error);
+ setError('The external GLB could not be fetched or decoded.');
+});
+
+let tapStart=null;
+let activePointers=new Set();
+let multiPointerGesture=false;
+renderer.domElement.addEventListener('pointerdown',event=>{
+ activePointers.add(event.pointerId);
+ if(activePointers.size>1)multiPointerGesture=true;
+ if(activePointers.size===1)tapStart={id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now()};
+});
+renderer.domElement.addEventListener('pointercancel',event=>{
+ activePointers.delete(event.pointerId);
+ tapStart=null;
+ if(activePointers.size===0)multiPointerGesture=false;
+});
+renderer.domElement.addEventListener('pointerup',event=>{
+ const start=tapStart;
+ const pointerCount=activePointers.size;
+ activePointers.delete(event.pointerId);
+ const isTap=event.target===renderer.domElement&&start&&start.id===event.pointerId&&!multiPointerGesture&&pointerCount===1&&Math.hypot(event.clientX-start.x,event.clientY-start.y)<8&&performance.now()-start.time<700;
+ if(activePointers.size===0){tapStart=null;multiPointerGesture=false;}
+ if(!isTap)return;
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ if(atlasMode){
+  const atlasHit=raycaster.intersectObjects(atlasMeshes,false)[0];
+  if(atlasHit){
+   const data=atlasHit.object.userData;
+   document.querySelector('#areaHemisphere').value=data.hemisphere;
+   const area=brodmannAreas.find(item=>item.id===data.brodmannNumber)||{id:data.brodmannNumber,name:'Brodmann area '+data.brodmannNumber,region:'S900 cortical surface parcel',function:'Functional description requires review.',terms:''};
+   selectArea(area);
+  }
+ }else{
+  const hit=raycaster.intersectObjects(clickable,false)[0];
+  if(hit)select(hit.object);
+ }
+});
+const brodmannAreas=[
+ {id:1,name:'Primary somatosensory cortex',region:'Postcentral gyrus',function:'Cutaneous sensory processing; part of the primary somatosensory cortex.',terms:'touch sensation sensory postcentral'},
+ {id:2,name:'Primary somatosensory cortex',region:'Postcentral gyrus',function:'Integrates cutaneous and proprioceptive information.',terms:'touch proprioception sensory'},
+ {id:3,name:'Primary somatosensory cortex',region:'Postcentral gyrus',function:'Major thalamocortical input territory for primary somatosensation.',terms:'touch sensory proprioception'},
+ {id:4,name:'Primary motor cortex',region:'Precentral gyrus',function:'Execution of voluntary movement; contains a somatotopic motor representation.',terms:'motor movement corticospinal precentral'},
+ {id:5,name:'Somatosensory association cortex',region:'Superior parietal lobule',function:'Integration of somatic sensory information and proprioceptive guidance.',terms:'sensory association proprioception'},
+ {id:6,name:'Premotor and supplementary motor regions',region:'Frontal lobe, anterior to primary motor cortex',function:'Planning, preparation and sequencing of movements.',terms:'premotor supplementary motor planning'},
+ {id:7,name:'Parietal association cortex',region:'Superior parietal lobule',function:'Multisensory integration and spatial guidance of movement.',terms:'parietal spatial association'},
+ {id:8,name:'Frontal eye field region',region:'Middle frontal region',function:'Voluntary control of saccadic eye movements; function is distributed.',terms:'frontal eye field saccade gaze'},
+ {id:9,name:'Dorsolateral prefrontal cortex',region:'Middle and superior frontal gyri',function:'Executive functions including working memory and cognitive control.',terms:'prefrontal executive working memory'},
+ {id:10,name:'Frontopolar cortex',region:'Frontal pole',function:'High-level planning and prospective cognitive control.',terms:'frontopolar planning'},
+ {id:11,name:'Orbitofrontal cortex',region:'Orbitofrontal surface',function:'Value-based decision making and aspects of reward processing.',terms:'orbitofrontal reward decision'},
+ {id:17,name:'Primary visual cortex',region:'Calcarine cortex, occipital lobe',function:'Initial cortical processing of visual input.',terms:'visual vision striate calcarine'},
+ {id:18,name:'Secondary visual cortex',region:'Occipital cortex',function:'Visual association processing.',terms:'visual association'},
+ {id:19,name:'Visual association cortex',region:'Occipital and occipitotemporal regions',function:'Higher-order visual processing.',terms:'visual association'},
+ {id:20,name:'Inferior temporal association cortex',region:'Inferior temporal gyrus',function:'Object and visual pattern recognition.',terms:'temporal object recognition'},
+ {id:21,name:'Middle temporal association cortex',region:'Middle temporal gyrus',function:'Higher-order visual and semantic processing.',terms:'temporal language semantic'},
+ {id:22,name:'Superior temporal association cortex',region:'Superior temporal gyrus',function:'Auditory association; posterior portions participate in language comprehension.',terms:'auditory language comprehension wernicke'},
+ {id:23,name:'Posterior cingulate cortex',region:'Cingulate gyrus',function:'Part of medial cortical networks involved in memory and internally directed cognition.',terms:'cingulate memory'},
+ {id:24,name:'Anterior cingulate cortex',region:'Cingulate gyrus',function:'Motivation, action monitoring and autonomic-affective integration.',terms:'cingulate motivation'},
+ {id:25,name:'Subgenual cortex',region:'Subcallosal region',function:'Medial prefrontal and limbic network region.',terms:'subgenual limbic'},
+ {id:28,name:'Entorhinal cortex',region:'Medial temporal lobe',function:'Major interface between hippocampal formation and neocortex; memory processing.',terms:'entorhinal memory hippocampus'},
+ {id:37,name:'Occipitotemporal cortex',region:'Fusiform and adjacent temporal regions',function:'Visual recognition including faces and complex forms.',terms:'fusiform face visual'},
+ {id:39,name:'Angular gyrus',region:'Inferior parietal lobule',function:'Multimodal association; contributes to language, reading and number processing.',terms:'angular gyrus language reading'},
+ {id:40,name:'Supramarginal gyrus',region:'Inferior parietal lobule',function:'Phonological and sensorimotor integration; functions vary by subregion.',terms:'supramarginal language praxis'},
+ {id:41,name:'Primary auditory cortex',region:'Transverse temporal gyri',function:'Initial cortical processing of auditory information.',terms:'auditory hearing heschl'},
+ {id:42,name:'Auditory association cortex',region:'Superior temporal plane',function:'Further analysis of auditory information.',terms:'auditory hearing association'},
+ {id:43,name:'Gustatory region',region:'Opercular / subcentral region',function:'Taste-related cortical processing; boundaries vary across atlases.',terms:'taste gustatory'},
+ {id:44,name:'Pars opercularis',region:'Inferior frontal gyrus',function:'Part of the dominant inferior frontal language network; involved in speech production and language processing.',terms:'broca speech language'},
+ {id:45,name:'Pars triangularis',region:'Inferior frontal gyrus',function:'Part of the dominant inferior frontal language network; contributes to language processing.',terms:'broca speech language'},
+ {id:46,name:'Dorsolateral prefrontal cortex',region:'Middle frontal gyrus',function:'Working memory, attention and executive control.',terms:'prefrontal working memory executive'},
+ {id:47,name:'Inferior frontal / orbitofrontal cortex',region:'Inferior frontal gyrus',function:'Language-related and affective decision processes, depending on subregion.',terms:'inferior frontal orbitofrontal language'}
+];
+const areaSearch=document.querySelector('#areaSearch');
+const areaList=document.querySelector('#areaList');
+const areaInfo=document.querySelector('#areaInfo');
+let selectedArea=null;
+function setAtlasMode(enabled){
+ if(!atlasLoaded)return;
+ atlasMode=enabled;
+ modelRoot.visible=!enabled;
+ atlasRoot.visible=enabled;
+ document.querySelector('#atlasMode').textContent=enabled?'Return to neuroaxis model':'Open 3D cortical atlas';
+ if(enabled&&atlasBounds)frameModel(atlasBounds);
+ else if(modelBounds)frameModel(modelBounds);
+ if(!enabled)select(null);
+}
+function highlightAtlasArea(area,hemisphere){
+ atlasMeshes.forEach(mesh=>{
+  const matches=mesh.userData.brodmannNumber===area.id&&(hemisphere==='both'||mesh.userData.hemisphere===hemisphere);
+  mesh.material.color.setHex(matches?0x75e8ff:0xc2d8e8);
+  mesh.material.emissive.setHex(matches?0x007f9b:0x000000);
+  mesh.material.emissiveIntensity=matches?1.6:0;
+  mesh.material.opacity=matches?1:.3;
+  mesh.material.transparent=!matches;
+  mesh.material.depthWrite=matches;
+ });
+}
+async function loadBrodmannSurface(){
+ const atlasStatus=document.querySelector('#atlasStatus');
+ try{
+  const chunkPaths=Array.from({length:8},(_,i)=>'./assets/atlas/brodmann-s900.part-'+String(i+1).padStart(2,'0')+'.txt');
+  const chunks=await Promise.all(chunkPaths.map(async path=>{
+   const response=await fetch(path);
+   if(!response.ok)throw new Error('Atlas data chunk not found: '+path);
+   return response.text();
+  }));
+  const data=JSON.parse(chunks.join(''));
+  if(data.schemaVersion!==1||!Array.isArray(data.hemispheres))throw new Error('Unsupported atlas asset format');
+  for(const hemi of data.hemispheres){
+   const raw=hemi.positions;
+   const positions=new Float32Array(raw.length);
+   for(let i=0;i<raw.length;i+=3){positions[i]=raw[i];positions[i+1]=raw[i+2];positions[i+2]=-raw[i+1];}
+   const sharedPosition=new THREE.BufferAttribute(positions,3);
+   for(const area of hemi.areas||[]){
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',sharedPosition);
+    geometry.setIndex(area.indices);
+    geometry.computeVertexNormals();
+    const material=new THREE.MeshStandardMaterial({color:0xc2d8e8,roughness:.82,metalness:0,side:THREE.DoubleSide,transparent:true,opacity:.42});
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.userData={brodmannNumber:area.brodmannNumber,hemisphere:hemi.hemisphere,areaId:area.id,sourceLabel:area.sourceLabel};
+    atlasRoot.add(mesh);atlasMeshes.push(mesh);
+    if(!brodmannAreas.some(item=>item.id===area.brodmannNumber)){
+     brodmannAreas.push({id:area.brodmannNumber,name:'Brodmann area '+area.brodmannNumber,region:'S900 cortical surface parcel',function:'Functional association requires review against neuroanatomy references.',terms:'cortical surface atlas'});
+    }
+   }
+  }
+  atlasBounds=new THREE.Box3().setFromObject(atlasRoot);
+  atlasLoaded=atlasMeshes.length>0;
+  if(!atlasLoaded)throw new Error('No valid cortical parcels found');
+  document.querySelector('#atlasMode').disabled=false;
+  document.querySelector('#atlasMode').textContent='Open 3D cortical atlas';
+  atlasStatus.textContent='S900 surface atlas loaded · '+atlasMeshes.length+' hemisphere-specific parcels';
+  atlasRoot.visible=false;
+  renderAreas();
+ }catch(error){
+  atlasStatus.textContent='Could not load the S900 atlas data. Check the eight atlas data files and reload.';
+  document.querySelector('#atlasMode').disabled=true;
+ }
+}
+document.querySelector('#atlasMode').addEventListener('click',()=>setAtlasMode(!atlasMode));
+loadBrodmannSurface();
+
+function renderAreas(){
+ const q=areaSearch.value.trim().toLowerCase();
+ const matches=brodmannAreas.filter(a=>(('ba '+a.id+' '+a.name+' '+a.region+' '+a.terms).toLowerCase()).includes(q));
+ areaList.replaceChildren();
+ matches.forEach(a=>{
+  const button=document.createElement('button');
+  button.className='control'+(selectedArea?.id===a.id?' active':'');
+  button.type='button';
+  button.textContent='BA '+a.id;
+  button.title=a.name;
+  button.addEventListener('click',()=>selectArea(a));
+  areaList.appendChild(button);
+ });
+ if(!matches.length){const empty=document.createElement('p');empty.textContent='No matching areas in this initial teaching set.';areaList.appendChild(empty);}
+}
+function selectArea(area){
+ selectedArea=area;
+ const side=document.querySelector('#areaHemisphere').value;
+ areaInfo.replaceChildren();
+ const title=document.createElement('strong');title.textContent='BA '+area.id+' · '+area.name;
+ const body=document.createElement('span');body.textContent=area.region+' · '+side+' hemisphere. '+area.function;
+ const statusLine=document.createElement('span');statusLine.style.display='block';statusLine.style.marginTop='7px';statusLine.textContent=atlasLoaded?'S900 cortical atlas · independent surface parcel · '+(side==='both'?'both hemispheres':side+' hemisphere'):'3D highlighting unavailable. Check atlas data loading and reload.';
+ areaInfo.append(title,body,statusLine);
+ renderAreas();
+ if(atlasLoaded){setAtlasMode(true);highlightAtlasArea(area,side);}
+ status.textContent='Selected BA '+area.id+' · '+side+' hemisphere'+(atlasLoaded?' · 3D cortical parcel highlighted':' · catalogue only');
+}
+areaSearch.addEventListener('input',renderAreas);
+document.querySelector('#areaHemisphere').addEventListener('change',()=>{if(selectedArea)selectArea(selectedArea);});
+renderAreas();
+
+document.querySelectorAll('[data-group]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const group=button.dataset.group;
+  const visible=!button.classList.contains('active');
+  button.classList.toggle('active',visible);
+  structureMeshes.forEach(mesh=>{if(mesh.userData.group===group)mesh.visible=visible;});
+  if(selected&&!selected.visible)select(null);
+ });
+});
+document.querySelector('#opacity').addEventListener('input',event=>{
+ modelOpacity=Number(event.target.value)/100;
+ document.querySelector('#opacityValue').textContent=Math.round(modelOpacity*100)+'%';
+ focusStructure(selected);
+});
+document.querySelector('#reset').addEventListener('click',()=>{
+ if(atlasMode&&atlasBounds)frameModel(atlasBounds);
+ else if(modelBounds)frameModel(modelBounds);
+});
+document.querySelector('#showAll').addEventListener('click',()=>{
+ structureMeshes.forEach(mesh=>mesh.visible=true);
+ document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));
+ select(null);
+ modelOpacity=1;document.querySelector('#opacity').value='100%';document.querySelector('#opacityValue').textContent='100%';focusStructure(null);
+});
+document.querySelector('#fadeOthers').addEventListener('click',()=>{if(selected){focusStructure(selected);document.querySelector('#fadeOthers').classList.add('active');document.querySelector('#isolateSelected').classList.remove('active');}});
+document.querySelector('#isolateSelected').addEventListener('click',()=>{if(!selected)return;structureMeshes.forEach(mesh=>{mesh.visible=mesh===selected;});document.querySelectorAll('[data-group]').forEach(button=>button.classList.toggle('active',structureMeshes.some(mesh=>mesh===selected&&mesh.userData.group===button.dataset.group)));document.querySelector('#isolateSelected').classList.add('active');});
+document.querySelector('#hideSelected').addEventListener('click',()=>{if(!selected)return;const hidden=selected;hidden.visible=false;select(null);document.querySelectorAll('[data-group]').forEach(button=>{const groupMeshes=structureMeshes.filter(mesh=>mesh.userData.group===button.dataset.group);button.classList.toggle('active',groupMeshes.some(mesh=>mesh.visible));});});
+document.querySelector('#clearSelection').addEventListener('click',()=>{structureMeshes.forEach(mesh=>mesh.visible=true);document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));select(null);selectedArea=null;areaInfo.innerHTML='<strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span>';atlasMeshes.forEach(mesh=>{mesh.material.color.setHex(0xc2d8e8);mesh.material.emissive.setHex(0x000000);mesh.material.emissiveIntensity=0;mesh.material.opacity=.42;mesh.material.transparent=true;mesh.material.depthWrite=false;});modelOpacity=1;document.querySelector('#opacity').value='100';document.querySelector('#opacityValue').textContent='100%';focusStructure(null);document.querySelector('#isolateSelected').classList.remove('active');document.querySelector('#fadeOthers').classList.remove('active');});
+const clinicalDomains={
+ time:{title:'Time course',description:'Establish onset, duration and evolution before localising.',fields:[
+  ['Onset / last known well','When was the patient last known well? Record exact onset if known.'],
+  ['Evolution','Sudden, stepwise, progressive, relapsing, fluctuating or static?'],
+  ['Duration and sequence','What appeared first? How have symptoms changed over time?']
+ ]},
+ speech:{title:'Speech and language',description:'Separate language dysfunction from speech motor or bulbar symptoms.',fields:[
+  ['Language','Fluency, comprehension, naming, repetition, reading and writing.'],
+  ['Speech production','Dysarthria, dysphonia, articulation, voice quality or speech initiation.'],
+  ['Swallow and bulbar symptoms','Dysphagia, choking, nasal regurgitation, cough strength or aspiration symptoms.']
+ ]},
+ visual:{title:'Visual system',description:'Record acuity, fields, pupils and ocular movement findings separately.',fields:[
+  ['Visual acuity and fields','Reduced acuity, field defect, neglect, transient loss or visual hallucinations.'],
+  ['Pupils and fundus','Size, symmetry, light response, RAPD and funduscopic findings.'],
+  ['Eye movements','Diplopia, gaze palsy, nystagmus, ptosis or abnormal alignment.']
+ ]},
+ sensory:{title:'Sensory system',description:'Specify modality, distribution, laterality and any sensory level.',fields:[
+  ['Modalities','Pain, temperature, light touch, vibration, joint position and cortical sensory testing.'],
+  ['Distribution and side','Face, arm, trunk, leg; dermatomal, peripheral nerve, hemibody or patchy pattern.'],
+  ['Sensory level / special findings','Truncal sensory level, allodynia, paraesthesia, extinction or sensory ataxia.']
+ ]},
+ motor:{title:'Motor system',description:'Document pattern and upper versus lower motor neuron signs.',fields:[
+  ['Power and distribution','Grade by muscle group; proximal/distal; focal, hemi-, para- or quadriparesis.'],
+  ['Tone and reflexes','Tone, deep tendon reflexes, clonus and symmetry.'],
+  ['Plantar and coordination','Plantar response, pronator drift, finger-nose, heel-shin and gait observations.']
+ ]},
+ cn:{title:'Cranial nerves',description:'Record the nerve, side and specific examination abnormality.',fields:[
+  ['CN I–VI','Smell, acuity/fields, pupils, ocular movements, facial sensation and mastication.'],
+  ['CN VII–VIII','Facial movement, taste where assessed, hearing, vestibular symptoms and nystagmus.'],
+  ['CN IX–XII','Palate, voice, swallow, cough, shoulder shrug and tongue movement.']
+ ]},
+ ans:{title:'Autonomic nervous system',description:'Capture autonomic symptoms and objective findings.',fields:[
+  ['Bladder and bowel','Retention, incontinence, urgency, constipation or altered bowel control.'],
+  ['Cardiovascular / vasomotor','Postural symptoms, orthostatic observations, sweating or temperature changes.'],
+  ['Other autonomic features','Pupillary changes, sexual function, secretomotor symptoms or skin changes.']
+ ]},
+ diagnosis:{title:'Working localisation',description:'Record a working anatomical localisation and differential. NeuroAxis does not infer or validate a diagnosis.',fields:[
+  ['Provisional anatomical site','Cortex, subcortical, brainstem, cerebellum, spinal cord, root, plexus, nerve, NMJ or muscle.'],
+  ['Side and level','Right / left / bilateral; segment, level or named structure if supported.'],
+  ['Reasoning and alternatives','Which findings support this localisation? What does not fit? What alternatives remain?']
+ ]}
+};
+const clinicalDraftKey='neuroaxis.clinical-draft.v1';
+let clinicalDraft={};
+let activeClinicalDomain='time';
+try{clinicalDraft=JSON.parse(localStorage.getItem(clinicalDraftKey)||'{}')||{};}catch(error){clinicalDraft={};}
+const clinicalFields=document.querySelector('#clinicalFields');
+const domainTitle=document.querySelector('#domainTitle');
+const domainDescription=document.querySelector('#domainDescription');
+const domainCount=document.querySelector('#domainCount');
+const clinicalFeedback=document.querySelector('#clinicalFeedback');
+const draftState=document.querySelector('#draftState');
+function domainValues(key){return clinicalDraft[key]||{};}
+function countDomainValues(key){const fields=clinicalDomains[key].fields;return fields.filter((field,index)=>(domainValues(key)[String(index)]||'').trim().length>0).length;}
+function saveClinicalDraft(){
+ try{
+  localStorage.setItem(clinicalDraftKey,JSON.stringify(clinicalDraft));
+  clinicalFeedback.textContent='Saved locally on this device · do not enter identifiable patient details.';
+  draftState.textContent='Saved locally';
+ }catch(error){
+  clinicalFeedback.textContent='Local storage unavailable in this browser. Keep a separate copy of important notes.';
+  draftState.textContent='Not saved';
+ }
+}
+function updateDomainCount(){
+ const count=countDomainValues(activeClinicalDomain);
+ domainCount.textContent=count+' / '+clinicalDomains[activeClinicalDomain].fields.length+' entered';
+}
+function renderClinicalDomain(key){
+ activeClinicalDomain=key;
+ const config=clinicalDomains[key];
+ domainTitle.textContent=config.title;
+ domainDescription.textContent=config.description;
+ clinicalFields.replaceChildren();
+ document.querySelectorAll('.domain-tab').forEach(button=>{
+  const active=button.dataset.domain===key;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+ config.fields.forEach((field,index)=>{
+  const wrapper=document.createElement('div');wrapper.className='clinical-field';
+  const label=document.createElement('label');label.textContent=field[0];
+  const input=document.createElement('textarea');
+  input.id='clinical-'+key+'-'+index;label.htmlFor=input.id;
+  input.rows=2;input.maxLength=2000;input.placeholder=field[1];
+  input.value=domainValues(key)[String(index)]||'';
+  input.setAttribute('aria-label',field[0]);
+  input.addEventListener('input',()=>{
+   if(!clinicalDraft[key])clinicalDraft[key]={};
+   clinicalDraft[key][String(index)]=input.value;
+   updateDomainCount();saveClinicalDraft();
+  });
+  wrapper.append(label,input);clinicalFields.append(wrapper);
+ });
+ updateDomainCount();
+}
+document.querySelectorAll('.domain-tab').forEach(button=>button.addEventListener('click',()=>renderClinicalDomain(button.dataset.domain)));
+document.querySelector('#clearClinical').addEventListener('click',()=>{
+ clinicalDraft={};
+ try{localStorage.removeItem(clinicalDraftKey);}catch(error){}
+ renderClinicalDomain(activeClinicalDomain);
+ clinicalFeedback.textContent='Clinical draft cleared from this browser.';
+ draftState.textContent='Empty draft';
+});
+document.querySelector('#copyClinical').addEventListener('click',async()=>{
+ const lines=['NeuroAxis · Structured neurological profile','Note: clinician-entered observations; not a generated diagnosis.',''];
+ Object.entries(clinicalDomains).forEach(([key,config])=>{
+  lines.push(config.title);
+  config.fields.forEach((field,index)=>lines.push(field[0]+': '+(domainValues(key)[String(index)]||'—')));
+  lines.push('');
+ });
+ const summary=lines.join('\n');
+ try{
+  await navigator.clipboard.writeText(summary);
+  clinicalFeedback.textContent='Case summary copied to clipboard.';
+ }catch(error){
+  clinicalFeedback.textContent='Clipboard access unavailable. Select and copy the entered fields manually.';
+ }
+});
+renderClinicalDomain('time');
+if(Object.values(clinicalDraft).some(values=>Object.values(values||{}).some(value=>String(value||'').trim()))){draftState.textContent='Saved locally';clinicalFeedback.textContent='Previous draft restored from this browser · local to this device.';}
+
+function resize(){
+ const width=stage.clientWidth,height=stage.clientHeight;
+ if(!width||!height)return;
+ camera.aspect=width/height;camera.updateProjectionMatrix();
+ renderer.setSize(width,height);
+}
+if('ResizeObserver'in window)new ResizeObserver(resize).observe(stage);
+else window.addEventListener('resize',resize);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+animate();
+status.textContent='Renderer ready · waiting for anatomical asset';
+</script>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="Current development build; open GitHub commit">V1.0.--</a>
+<script>
+(()=>{
+ const tag=document.getElementById('buildTag');
+ if(!tag)return;
+ if(new URLSearchParams(location.search).get('embed')==='1'){tag.hidden=true;return;}
+ const endpoint='https://api.github.com/repos/quare-albus/NeuroAxis/commits/development';
+ async function refreshBuildTag(){
+  try{
+   const response=await fetch(endpoint,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+   if(!response.ok)throw new Error('GitHub API returned '+response.status);
+   const commit=await response.json();
+   if(!commit.sha)throw new Error('Commit SHA missing');
+   const listResponse=await fetch('https://api.github.com/repos/quare-albus/NeuroAxis/commits?sha=development&per_page=1',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+   if(!listResponse.ok)throw new Error('Commit count unavailable');
+   const link=listResponse.headers.get('Link')||'';
+   const lastPage=link.match(/[?&]page=(\d+)>; rel="last"/);
+   const buildNumber=lastPage?Number(lastPage[1]):1;
+   const version='V1.0.'+String(buildNumber).padStart(2,'0');
+   tag.textContent=version;
+   tag.href=commit.html_url||('https://github.com/quare-albus/NeuroAxis/commit/'+commit.sha);
+   tag.title=version+' · '+(commit.commit?.message||'Development build')+' · '+commit.sha;
+   tag.setAttribute('aria-label','NeuroAxis version '+version+'; open this commit on GitHub');
+  }catch(error){
+   tag.textContent='V1.0.--';
+   tag.href='https://github.com/quare-albus/NeuroAxis/tree/development';
+   tag.title='Version unavailable: GitHub could not be reached. Reload when online.';
+   tag.setAttribute('aria-label','Version unavailable; open development branch');
+  }
+ }
+ refreshBuildTag();
+ window.setInterval(refreshBuildTag,300000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBuildTag();});
+})();
+</script>
+</body>
+</html>
