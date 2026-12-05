@@ -16,8 +16,18 @@ a{color:var(--cyan);text-decoration:none}.brand{font-weight:800;letter-spacing:.
 #stage{position:relative;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#1b3047 0,#0b1626 58%,#08111d 100%)}
 canvas{display:block;width:100%;height:100%;touch-action:none}.hint{position:absolute;left:18px;bottom:16px;color:#a9bbcd;font-size:12px;background:#0b1626c9;padding:8px 11px;border:1px solid #ffffff16;border-radius:9px;pointer-events:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#b9c9d9;background:#0b1626;z-index:2}#loading.hidden{display:none}#loading strong{display:block;font-size:15px;margin-bottom:5px}
-aside{position:fixed;z-index:40;top:0;right:0;width:min(390px,92vw);height:100dvh;background:#101b2bf5;border-left:1px solid var(--line);padding:18px;overflow:auto;transform:translateX(102%);transition:transform .24s ease;box-shadow:-24px 0 70px #0006}
+aside{position:fixed;z-index:40;top:0;left:0;width:min(410px,94vw);height:100dvh;background:#101b2bf7;border-right:1px solid var(--line);padding:18px;overflow:auto;transform:translateX(-102%);transition:transform .24s ease;box-shadow:24px 0 70px #0006}
 body.menu-open aside{transform:translateX(0)}
+body.menu-open::after{content:'';position:fixed;inset:0;z-index:35;background:#02071188;backdrop-filter:blur(2px)}
+.drawer-nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid #ffffff18}
+.drawer-nav a{font-size:11px;color:#c5d7e8;border:1px solid #344a63;border-radius:999px;padding:6px 9px;background:#17263a}
+.drawer-nav a:hover{border-color:var(--cyan);color:var(--cyan)}
+.roadmap-list{display:grid;gap:8px;margin:8px 0 14px}
+.roadmap-item{padding:9px 10px;background:#0c1727;border:1px solid #2b3e55;border-radius:8px}
+.roadmap-item strong{display:block;font-size:12px;color:#e8f2fb}
+.roadmap-item span{font-size:11px;color:#9aabc0}
+.status-done{color:#8de2c4!important}.status-progress{color:#f0ce8a!important}.status-next{color:#9aabc0!important}
+.section-anchor{scroll-margin-top:12px}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #ffffff18}
 h1{font-size:17px;margin:0}h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#9aabc0;margin:20px 0 10px}
 p{color:var(--muted);font-size:13px}.note{padding:10px;border:1px solid #715e39;background:#342a1738;border-radius:9px;color:#e6c98f;font-size:12px;margin:12px 0}
@@ -40,17 +50,18 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 </script>
 </head>
 <body>
-<header><a class="brand" href="#" aria-label="NeuroAxis">NeuroAxis</a><button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="optionsDrawer">☰ Menu</button></header>
+<header><button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="optionsDrawer" aria-label="Open navigation menu">☰</button><a class="brand" href="#" aria-label="NeuroAxis">NeuroAxis</a></header>
 <div class="layout">
 <main id="stage" aria-label="Interactive 3D neuroaxis model">
   <div id="loading"><div><strong>Loading anatomical model…</strong><span>Downloading the nervous-system GLB asset.</span></div></div>
   <div class="hint">Drag to rotate · Pinch to zoom · Tap any structure to highlight</div>
 </main>
 <aside id="optionsDrawer" aria-label="Navigation and model options">
-<div class="drawer-head"><h1>Explore neuroaxis</h1><button class="drawer-close" id="drawerClose" aria-label="Close menu">Close ×</button></div>
-<p>All controls stay here while the 3D model remains in view.</p>
+<div class="drawer-head"><h1>NeuroAxis navigation</h1><button class="drawer-close" id="drawerClose" aria-label="Close menu">Close ×</button></div>
+<nav class="drawer-nav" aria-label="Jump to viewer options"><a href="#anatomyOptions">Anatomy</a><a href="#areaExplorer">Brodmann areas</a><a href="#selectionInfo">Selection</a><a href="#displayOptions">Display</a><a href="#projectRoadmap">Roadmap</a><a href="#projectCredits">Credits</a></nav>
+<p>Choose a section below. The 3D model stays on this screen.</p>
 <div class="note">This is a reference model for software testing, not yet an anatomy-verified teaching model. Small brainstem nuclei, meninges and some fine structures are absent. Tracts are not yet mapped.</div>
-<h2>Visible structures</h2>
+<h2 id="anatomyOptions" class="section-anchor">Visible structures</h2>
 <div class="controls" id="structureControls">
 <button class="control active" data-group="brain">Brain</button>
 <button class="control active" data-group="brainstem">Brainstem</button>
@@ -61,21 +72,35 @@ input[type=range]{width:100%;accent-color:var(--cyan)}.selected{padding:12px;bor
 <button class="control active" data-group="roots">Spinal roots</button>
 <button class="control active" data-group="peripheral">Peripheral nerves</button>
 </div>
-<h2>Brodmann area explorer</h2>
+<h2 id="areaExplorer" class="section-anchor">Brodmann area explorer</h2>
 <p>Choose a cortical area and hemisphere to highlight its S900 surface parcel in 3D. Left and right hemispheres can be selected independently.</p>
 <input id="areaSearch" type="search" placeholder="Search area (e.g. BA 4, motor)" aria-label="Search Brodmann areas" style="width:100%;padding:10px;border-radius:8px;border:1px solid #344a63;background:#0c1727;color:#edf4fb">
 <div class="row"><label for="areaHemisphere">Hemisphere</label><select id="areaHemisphere" style="background:#17263a;color:#dbe8f5;border:1px solid #344a63;border-radius:8px;padding:7px"><option value="left">Left</option><option value="right">Right</option><option value="both">Both</option></select></div><div class="actions"><button class="control" id="atlasMode" disabled>3D cortical atlas unavailable</button></div><div id="atlasStatus" style="font-size:11px;color:#9aabc0;margin:6px 0">Loading S900 cortical surface parcels…</div>
 <div id="areaList" class="controls" style="grid-template-columns:1fr 1fr;max-height:190px;overflow:auto;margin-top:8px"></div>
 <div class="selected" id="areaInfo" style="margin-top:9px"><strong>No cortical area selected</strong><span>Choose an area to inspect its basic functional association.</span></div>
 <div class="note">Atlas note: Brodmann labels are an atlas-based approximation, not exact individual boundaries. Interpret functional associations alongside standard neuroanatomy references.</div>
-<h2>Selected structure</h2>
+<h2 id="selectionInfo" class="section-anchor">Selected structure</h2>
 <div class="selected" id="selected"><strong>Neuroaxis</strong><span>Select a visible structure in the 3D view.</span></div>
-<h2>Display</h2>
+<div class="actions"><button class="control" id="clearSelection">Clear highlight</button></div>
+<h2 id="displayOptions" class="section-anchor">Display</h2>
 <div class="row"><label for="opacity">Model opacity</label><span id="opacityValue">100%</span></div>
 <input id="opacity" type="range" min="20" max="100" value="100">
 <div class="actions"><button class="control" id="reset">Reset view</button><button class="control" id="showAll">Show all</button></div>
 <div id="status">Initialising renderer…</div>
-<div class="credit">
+<h2 id="projectRoadmap" class="section-anchor">V1 roadmap</h2>
+<p>Current implementation and what is still ahead. Roadmap items are shown here so you do not have to leave the viewer.</p>
+<div class="roadmap-list">
+ <div class="roadmap-item"><strong>M0 · Project foundation</strong><span class="status-done">Core repository and Three.js scaffold in place</span></div>
+ <div class="roadmap-item"><strong>M1 · 3D neuroaxis viewer</strong><span class="status-progress">Viewer, camera controls, mesh selection and visibility controls implemented; live device QA pending</span></div>
+ <div class="roadmap-item"><strong>M1.4 · Brodmann explorer</strong><span class="status-progress">S900 atlas integration implemented; orientation and expert validation pending</span></div>
+ <div class="roadmap-item"><strong>M2 · Selectable anatomy and layers</strong><span class="status-next">Stable anatomical IDs, isolate action and finer independent structures</span></div>
+ <div class="roadmap-item"><strong>M3 · Major neural tracts</strong><span class="status-next">Corticospinal, dorsal column–medial lemniscus, spinothalamic and spinocerebellar pathways</span></div>
+ <div class="roadmap-item"><strong>M4 · Cross-sectional anatomy</strong><span class="status-next">Linked spinal cord and brainstem sections</span></div>
+ <div class="roadmap-item"><strong>M5 · Functional learning and localisation</strong><span class="status-next">Structure function, lesion site and expected findings</span></div>
+ <div class="roadmap-item"><strong>M6 · Normal gait preview</strong><span class="status-next">Rigged gait animation and gait-cycle controls</span></div>
+ <div class="roadmap-item"><strong>M7 · V1 validation and release</strong><span class="status-next">Expert review, mobile/desktop testing, performance and release checks</span></div>
+</div>
+<div class="credit" id="projectCredits">
 <strong>Model attribution</strong><br>
 Z-Anatomy — The libre 3D atlas of anatomy — CC BY-SA 4.0<br>
 BodyParts3D — The Database Center for Life Science — CC BY-SA 2.1 Japan<br>
@@ -112,6 +137,8 @@ function setMenuOpen(open){
 }
 menuToggle.addEventListener('click',()=>setMenuOpen(!document.body.classList.contains('menu-open')));
 drawerClose.addEventListener('click',()=>setMenuOpen(false));
+document.querySelectorAll('.drawer-nav a').forEach(link=>link.addEventListener('click',()=>{const target=document.querySelector(link.getAttribute('href'));if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}));
+window.addEventListener('pointerdown',event=>{if(document.body.classList.contains('menu-open')&&!document.querySelector('#optionsDrawer').contains(event.target)&&event.target!==menuToggle)setMenuOpen(false);});
 window.addEventListener('keydown',event=>{if(event.key==='Escape')setMenuOpen(false);});
 
 
@@ -448,6 +475,7 @@ document.querySelector('#showAll').addEventListener('click',()=>{
  structureMeshes.forEach(mesh=>mesh.visible=true);
  document.querySelectorAll('[data-group]').forEach(button=>button.classList.add('active'));
 });
+document.querySelector('#clearSelection').addEventListener('click',()=>{select(null);if(atlasMeshes.length)highlightAtlasArea(null,'both');});
 function resize(){
  const width=stage.clientWidth,height=stage.clientHeight;
  if(!width||!height)return;
@@ -460,7 +488,7 @@ function animate(){requestAnimationFrame(animate);controls.update();renderer.ren
 animate();
 status.textContent='Renderer ready · waiting for anatomical asset';
 </script>
-<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="Current development build; open GitHub commit">DEV · checking</a>
+<a class="build-tag" id="buildTag" href="https://github.com/quare-albus/NeuroAxis/tree/development" target="_blank" rel="noopener noreferrer" aria-label="Current development build; open GitHub commit">V1.0.--</a>
 <script>
 (()=>{
  const tag=document.getElementById('buildTag');
@@ -478,13 +506,13 @@ status.textContent='Renderer ready · waiting for anatomical asset';
    const link=listResponse.headers.get('Link')||'';
    const lastPage=link.match(/[?&]page=(\d+)>; rel="last"/);
    const buildNumber=lastPage?Number(lastPage[1]):1;
-   const version='V1.00.'+String(buildNumber).padStart(2,'0');
+   const version='V1.0.'+String(buildNumber).padStart(2,'0');
    tag.textContent=version;
    tag.href=commit.html_url||('https://github.com/quare-albus/NeuroAxis/commit/'+commit.sha);
    tag.title=version+' · '+(commit.commit?.message||'Development build')+' · '+commit.sha;
    tag.setAttribute('aria-label','NeuroAxis version '+version+'; open this commit on GitHub');
   }catch(error){
-   tag.textContent='V1.00.--';
+   tag.textContent='V1.0.--';
    tag.href='https://github.com/quare-albus/NeuroAxis/tree/development';
    tag.title='Version unavailable: GitHub could not be reached. Reload when online.';
    tag.setAttribute('aria-label','Version unavailable; open development branch');
